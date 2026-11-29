@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6인+ 다이어트 챌린지 트래커 (26.12.01 ~ 27.02.28)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --ink: #161c2d;
+      --muted: #647087;
+      --line: #e2e7f0;
+      --brand: #2563eb;
+      --brand-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --shadow: 0 6px 20px rgba(22, 28, 45, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    header.top {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .top .sub {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fde047;
+    }
+    .dot.live { background: #4ade80; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); border-color: #cbd5e1; }
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button.primary:hover { background: #1d4ed8; }
+    button.success { background: var(--ok); color: #fff; border-color: var(--ok); }
+    button.success:hover { background: #047857; }
+    button.danger { background: var(--bad-soft); color: var(--bad); border-color: #fecaca; }
+    button.small { padding: 5px 9px; font-size: 0.78rem; border-radius: 8px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .kpi .hint { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .rules-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .rules-box h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: #334155;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 4px 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.active-row { background: var(--brand-soft); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+    .badge.neutral { background: #f1f5f9; color: #475569; }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .member-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .member-card.selected {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16), var(--shadow);
+    }
+
+    .m-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .m-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .m-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stats-row .s-lbl { font-size: 0.7rem; color: var(--muted); }
+    .stats-row .s-val { font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--ok));
+      transition: width 0.25s ease;
+    }
+
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 6px;
+    }
+
+    .week-cell {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px;
+      background: #fff;
+      font-size: 0.73rem;
+    }
+
+    .week-cell.fine-cell {
+      border-color: #fecaca;
+      background: #fffafa;
+    }
+
+    .week-cell .w-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .week-cell input {
+      width: 100%;
+      padding: 4px 5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .week-cell .w-fine {
+      margin-top: 3px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-align: right;
+      min-height: 14px;
+    }
+
+    .m-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin: 0 0 12px; font-size: 1.1rem; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      z-index: 50;
+    }
+
+    .sticky-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>🔥 다이어트 챌린지 트래커 (최초 5인 + 무제한 Join)</h1>
+        <div class="sub">기간: <strong>2026.12.01 ~ 2027.02.28</strong> · 매주 월요일 체중 공유 · 참여 인원 자동 연동</div>
+      </div>
+      <div class="top-actions">
+        <span class="sync-pill" id="syncPill">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">로컬 저장 모드</span>
+        </span>
+        <button class="success" onclick="openJoinModal()">+ 챌린지 Join하기</button>
+        <button onclick="openSyncModal()">🔗 실시간 DB 설정</button>
+        <button class="primary" onclick="copyKakaoSummary()">📋 카톡방 현황 복사</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="rules-box">
+      <h2>📌 챌린지 규칙 & 자동 벌금 계산 기준</h2>
+      <ul class="rules-list">
+        <li><strong>1. 기간:</strong> 2026.12.01 ~ 2027.02.28 (총 13주차)</li>
+        <li><strong>2. 공유일:</strong> 매주 월요일 공유 (시간 무관)</li>
+        <li><strong>3~4. 1월/2월 규칙:</strong> 전주 이하/동일 0원 · 초과 시 1주 5천원 / 2주 연속 1만원 / 3주+ 연속 1.5만원</li>
+        <li><strong>5. 12월 특별 규칙:</strong> 12월(1~4주차)은 2주 연속 전주 초과 시 벌금 5천원</li>
+      </ul>
+    </section>
+
+    <div class="section-head">
+      <h2>📊 전체 참여자 현황 요약 (자동 연동)</h2>
+      <div style="font-size:0.8rem; color:var(--muted);">* 새 멤버 Join 또는 체중 입력 시 순위·감량·벌금이 즉시 자동 계산됩니다.</div>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>순위</th>
+            <th>이름</th>
+            <th>시작 체중(12/1)</th>
+            <th>현재 체중</th>
+            <th>최종 목표</th>
+            <th>시작 대비</th>
+            <th>목표 달성률</th>
+            <th>누적 벌금</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-head">
+      <h2>👥 참여자별 주차 기록 (각자 직접 입력·수정)</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="small success" onclick="openJoinModal()">+ 챌린지 Join하기</button>
+        <button class="small danger" onclick="resetDemoData()">초기 5인 샘플 리셋</button>
+      </div>
+    </div>
+    <div class="members-grid" id="membersGrid"></div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div id="stickyStatus" style="font-size:0.84rem; font-weight:700;">로딩 중...</div>
+      <div style="display:flex; gap:8px;">
+        <button class="small success" onclick="openJoinModal()">+ 챌린지 Join하기</button>
+        <button class="small primary" onclick="copyKakaoSummary()">📋 카톡방 현황 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join / Edit Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal">
+      <h3 id="joinModalTitle">챌린지 Join하기 (새 참여자 추가)</h3>
+      <form id="joinForm" onsubmit="submitJoinForm(event)">
+        <input type="hidden" id="editMemberId" />
+        <div class="field">
+          <label for="mName">이름 (닉네임)</label>
+          <input type="text" id="mName" required placeholder="예: 홍길동" />
+        </div>
+        <div class="field">
+          <label for="mStart">시작 시 몸무게 (26.12.01 기준, kg)</label>
+          <input type="number" step="0.1" min="20" max="300" id="mStart" required placeholder="예: 78.5" />
+        </div>
+        <div class="field">
+          <label for="mGoal">최종 목표 몸무게 (27.02.28 기준, kg)</label>
+          <input type="number" step="0.1" min="20" max="300" id="mGoal" required placeholder="예: 72.0" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('joinModal')">취소</button>
+          <button type="submit" class="primary" id="joinSubmitBtn">참여 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Realtime Sync Modal -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h3>🔗 6인+ 실시간 공동 저장소 설정 (Firebase)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        Firebase Realtime Database URL(예: <code>https://your-project-default-rtdb.firebaseio.com</code>)을 입력하면 새로 Join한 인원 포함 전원의 기록이 실시간 연동됩니다.
+      </p>
+      <div class="field">
+        <label for="dbUrlInput">Firebase Realtime Database URL</label>
+        <input type="url" id="dbUrlInput" placeholder="https://xxxx-default-rtdb.firebaseio.com" />
+      </div>
+      <div class="field">
+        <label for="shareLinkInput">단톡방 공유 링크 (DB URL 자동 포함)</label>
+        <input type="text" id="shareLinkInput" readonly onclick="this.select()" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="danger" onclick="disconnectDb()">연결 해제(로컬만 사용)</button>
+        <button type="button" onclick="closeModal('syncModal')">닫기</button>
+        <button type="button" class="primary" onclick="saveDbUrl()">저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 2026-12-01 ~ 2027-02-28 (13주차 기준: W1~W4는 12월, W5~W13은 1~2월)
+    const WEEKS = [
+      { id: "w1",  label: "1주",  date: "12/07", month: 12 },
+      { id: "w2",  label: "2주",  date: "12/14", month: 12 },
+      { id: "w3",  label: "3주",  date: "12/21", month: 12 },
+      { id: "w4",  label: "4주",  date: "12/28", month: 12 },
+      { id: "w5",  label: "5주",  date: "01/04", month: 1  },
+      { id: "w6",  label: "6주",  date: "01/11", month: 1  },
+      { id: "w7",  label: "7주",  date: "01/18", month: 1  },
+      { id: "w8",  label: "8주",  date: "01/25", month: 1  },
+      { id: "w9",  label: "9주",  date: "02/01", month: 2  },
+      { id: "w10", label: "10주", date: "02/08", month: 2  },
+      { id: "w11", label: "11주", date: "02/15", month: 2  },
+      { id: "w12", label: "12주", date: "02/22", month: 2  },
+      { id: "w13", label: "13주", date: "02/28", month: 2  }
+    ];
+
+    const INITIAL_5_MEMBERS = [
+      { id: "m1", name: "멤버 1", startWeight: 78.0, goalWeight: 72.0, weights: { w1: 77.6, w2: 77.2 } },
+      { id: "m2", name: "멤버 2", startWeight: 84.5, goalWeight: 77.0, weights: { w1: 84.8, w2: 85.1 } },
+      { id: "m3", name: "멤버 3", startWeight: 66.0, goalWeight: 61.5, weights: { w1: 65.7, w2: 65.3 } },
+      { id: "m4", name: "멤버 4", startWeight: 73.2, goalWeight: 68.0, weights: { w1: 73.0, w2: 72.7 } },
+      { id: "m5", name: "멤버 5", startWeight: 91.0, goalWeight: 83.0, weights: { w1: 90.5, w2: 90.0 } }
+    ];
+
+    const STORAGE_KEY = "diet_challenge_2612_2702_v1";
+    const DB_KEY = "diet_challenge_firebase_url_v1";
+
+    let state = {
+      members: [],
+      selectedId: null
+    };
+
+    let dbUrl = "";
+    let pollTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function loadInitialState() {
+      const params = new URLSearchParams(window.location.search);
+      const urlDb = params.get("db");
+      if (urlDb) {
+        dbUrl = urlDb.replace(/\/+$/, "");
+        localStorage.setItem(DB_KEY, dbUrl);
+      } else {
+        dbUrl = localStorage.getItem(DB_KEY) || "";
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.members)) {
+            state = parsed;
+            if (!state.selectedId && state.members[0]) state.selectedId = state.members[0].id;
+            return;
+          }
+        } catch (e) {}
+      }
+
+      state = {
+        members: structuredClone(INITIAL_5_MEMBERS),
+        selectedId: INITIAL_5_MEMBERS[0].id
+      };
+      saveLocalOnly();
+    }
+
+    function saveLocalOnly() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function pushToDbIfEnabled() {
+      if (!dbUrl) return;
+      try {
+        await fetch(`${dbUrl}/diet_challenge_state.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {
+        console.warn("DB push failed:", e);
+      }
+    }
+
+    async function pullFromDbIfEnabled(silent = true) {
+      if (!dbUrl) return;
+      try {
+        const res = await fetch(`${dbUrl}/diet_challenge_state.json`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.members)) {
+          const prevStr = JSON.stringify(state.members);
+          const nextStr = JSON.stringify(remote.members);
+          if (prevStr !== nextStr) {
+            state.members = remote.members;
+            if (!state.members.some(m => m.id === state.selectedId)) {
+              state.selectedId = state.members[0] ? state.members[0].id : null;
+            }
+            saveLocalOnly();
+            renderAll();
+            if (!silent) showToast("실시간 DB에서 최신 기록을 불러왔습니다.");
+          }
+        }
+      } catch (e) {
+        console.warn("DB pull failed:", e);
+      }
+    }
+
+    async function saveAndSync() {
+      saveLocalOnly();
+      renderAll();
+      await pushToDbIfEnabled();
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      updateSyncBadge();
+      if (dbUrl) {
+        pullFromDbIfEnabled(true);
+        pollTimer = setInterval(() => pullFromDbIfEnabled(true), 5000);
+      }
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      if (dbUrl) {
+        dot.classList.add("live");
+        text.textContent = "실시간 DB 연동 중";
+      } else {
+        dot.classList.remove("live");
+        text.textContent = "로컬 저장 모드";
+      }
+    }
+
+    /**
+     * 벌금 계산 규칙:
+     * - 12월(month === 12): 직전 주 대비 초과(증가)가 2주 연속 발생 시 5,000원
+     * - 1~2월(month === 1 || 2):
+     *     전주 이하 또는 동일 -> 0원 (연속 초과 카운트 0)
+     *     전주 초과 -> 1주 연속 5,000원 / 2주 연속 10,000원 / 3주 이상 연속 15,000원
+     */
+    function calcMemberMetrics(member) {
+      const start = Number(member.startWeight) || 0;
+      const goal = Number(member.goalWeight) || start;
+      let prevWeight = start;
+      let consecExcessJanFeb = 0;
+      let consecExcessDec = 0;
+      let totalFine = 0;
+      let currentWeight = start;
+      const weekFines = {};
+
+      for (const w of WEEKS) {
+        const rawVal = member.weights && member.weights[w.id];
+        if (rawVal === undefined || rawVal === null || rawVal === "") {
+          weekFines[w.id] = 0;
+          continue;
+        }
+        const curr = Number(rawVal);
+        if (Number.isNaN(curr) || curr <= 0) {
+          weekFines[w.id] = 0;
+          continue;
+        }
+
+        currentWeight = curr;
+        const isExcess = curr > prevWeight + 1e-9;
+
+        if (w.month === 12) {
+          if (isExcess) {
+            consecExcessDec += 1;
+            if (consecExcessDec >= 2) {
+              weekFines[w.id] = 5000;
+              totalFine += 5000;
+            } else {
+              weekFines[w.id] = 0;
+            }
+          } else {
+            consecExcessDec = 0;
+            weekFines[w.id] = 0;
+          }
+        } else {
+          if (isExcess) {
+            consecExcessJanFeb += 1;
+            const fine = consecExcessJanFeb === 1 ? 5000 : (consecExcessJanFeb === 2 ? 10000 : 15000);
+            weekFines[w.id] = fine;
+            totalFine += fine;
+          } else {
+            consecExcessJanFeb = 0;
+            weekFines[w.id] = 0;
+          }
+        }
+
+        prevWeight = curr;
+      }
+
+      const deltaFromStart = currentWeight - start; // 음수면 감량
+      const lostKg = start - currentWeight;
+      const targetLoss = start - goal;
+      let achievementPct = 0;
+      if (targetLoss > 0.05) {
+        achievementPct = Math.max(0, Math.min(100, (lostKg / targetLoss) * 100));
+      } else if (targetLoss <= 0.05 && currentWeight <= goal) {
+        achievementPct = 100;
+      }
+
+      return {
+        start,
+        goal,
+        currentWeight,
+        deltaFromStart,
+        lostKg,
+        achievementPct,
+        totalFine,
+        weekFines
+      };
+    }
+
+    function formatKg(val, signed = false) {
+      const num = Number(val) || 0;
+      const fixed = num.toFixed(1);
+      if (signed && num > 0) return `+${fixed}kg`;
+      return `${fixed}kg`;
+    }
+
+    function formatWon(amount) {
+      return `${Number(amount || 0).toLocaleString("ko-KR")}원`;
+    }
+
+    function renderKpis(enrichedList) {
+      const count = enrichedList.length;
+      const totalLost = enrichedList.reduce((acc, m) => acc + m.metrics.lostKg, 0);
+      const avgAch = count > 0
+        ? enrichedList.reduce((acc, m) => acc + m.metrics.achievementPct, 0) / count
+        : 0;
+      const totalFines = enrichedList.reduce((acc, m) => acc + m.metrics.totalFine, 0);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi">
+          <div class="label">현재 참여 인원</div>
+          <div class="val">${count}명</div>
+          <div class="hint">최초 5인 시작 · Join 무제한 추가</div>
+        </div>
+        <div class="kpi">
+          <div class="label">전체 감량 합계</div>
+          <div class="val" style="color:${totalLost >= 0 ? "var(--ok)" : "var(--bad)"};">${formatKg(totalLost, true)}</div>
+          <div class="hint">양수(+)는 전체 감량 kg</div>
+        </div>
+        <div class="kpi">
+          <div class="label">평균 목표 달성률</div>
+          <div class="val">${avgAch.toFixed(1)}%</div>
+          <div class="hint">시작 → 최종 목표 기준</div>
+        </div>
+        <div class="kpi">
+          <div class="label">누적 벌금 총액</div>
+          <div class="val" style="color:${totalFines > 0 ? "var(--bad)" : "var(--ink)"};">${formatWon(totalFines)}</div>
+          <div class="hint">12월·1~2월 규칙 자동 합산</div>
+        </div>
+      `;
+    }
+
+    function renderSummaryTable(rankedList) {
+      const tbody = document.getElementById("summaryTbody");
+      if (rankedList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px;">참여자가 없습니다. '+ 챌린지 Join하기' 버튼으로 추가해 주세요.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rankedList.map((m, idx) => {
+        const met = m.metrics;
+        const isSelected = m.id === state.selectedId;
+        const deltaColor = met.deltaFromStart <= 0 ? "var(--ok)" : "var(--bad)";
+        const statusBadge = met.totalFine === 0
+          ? `<span class="badge ok">벌금 0원</span>`
+          : `<span class="badge bad">벌금 ${formatWon(met.totalFine)}</span>`;
+
+        return `
+          <tr class="${isSelected ? "active-row" : ""}" onclick="selectMember('${m.id}')" style="cursor:pointer;">
+            <td><strong>${idx + 1}위</strong></td>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>${formatKg(met.start)}</td>
+            <td><strong>${formatKg(met.currentWeight)}</strong></td>
+            <td>${formatKg(met.goal)}</td>
+            <td style="color:${deltaColor}; font-weight:700;">${formatKg(met.deltaFromStart, true)}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="progress-wrap" style="width:72px;">
+                  <div class="progress-bar" style="width:${met.achievementPct.toFixed(0)}%;"></div>
+                </div>
+                <span>${met.achievementPct.toFixed(0)}%</span>
+              </div>
+            </td>
+            <td><strong>${formatWon(met.totalFine)}</strong></td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMemberCards(enrichedList) {
+      const grid = document.getElementById("membersGrid");
+      if (enrichedList.length === 0) {
+        grid.innerHTML = `<div class="member-card"><p style="margin:0;">아직 등록된 참여자가 없습니다. <strong>+ 챌린지 Join하기</strong>를 눌러 첫 멤버를 추가하세요.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = enrichedList.map(m => {
+        const met = m.metrics;
+        const isSelected = m.id === state.selectedId;
+        const deltaColor = met.deltaFromStart <= 0 ? "var(--ok)" : "var(--bad)";
+
+        const weeksHtml = WEEKS.map(w => {
+          const val = (m.weights && m.weights[w.id] !== undefined && m.weights[w.id] !== null) ? m.weights[w.id] : "";
+          const wFine = met.weekFines[w.id] || 0;
+          return `
+            <div class="week-cell ${wFine > 0 ? "fine-cell" : ""}">
+              <div class="w-head">
+                <span>${w.label}</span>
+                <span>${w.date}</span>
+              </div>
+              <input
+                type="number"
+                step="0.1"
+                min="20"
+                max="300"
+                placeholder="-"
+                value="${escapeAttr(val)}"
+                onchange="onWeightChange('${m.id}', '${w.id}', this.value)"
+              />
+              <div class="w-fine" style="color:${wFine > 0 ? "var(--bad)" : "var(--muted)"};">
+                ${wFine > 0 ? `+${wFine.toLocaleString("ko-KR")}원` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="member-card ${isSelected ? "selected" : ""}" onclick="selectMember('${m.id}')">
+            <div class="m-top">
+              <div>
+                <h3 class="m-name">${escapeHtml(m.name)}</h3>
+                <div class="m-meta">시작 대비 <strong style="color:${deltaColor};">${formatKg(met.deltaFromStart, true)}</strong> · 누적 벌금 <strong>${formatWon(met.totalFine)}</strong></div>
+              </div>
+              <span class="badge ${met.achievementPct >= 100 ? "ok" : "neutral"}">달성 ${met.achievementPct.toFixed(0)}%</span>
+            </div>
+
+            <div class="stats-row">
+              <div>
+                <div class="s-lbl">시작 (12/1)</div>
+                <div class="s-val">${formatKg(met.start)}</div>
+              </div>
+              <div>
+                <div class="s-lbl">현재 체중</div>
+                <div class="s-val" style="color:var(--brand);">${formatKg(met.currentWeight)}</div>
+              </div>
+              <div>
+                <div class="s-lbl">최종 목표</div>
+                <div class="s-val" style="color:var(--ok);">${formatKg(met.goal)}</div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-bar" style="width:${met.achievementPct.toFixed(0)}%;"></div>
+            </div>
+
+            <div class="weeks-grid" onclick="event.stopPropagation();">
+              ${weeksHtml}
+            </div>
+
+            <div class="m-actions" onclick="event.stopPropagation();">
+              <button class="small" onclick="openEditModal('${m.id}')">정보 수정</button>
+              <button class="small danger" onclick="removeMember('${m.id}')">삭제</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      const enriched = state.members.map(m => ({
+        ...m,
+        metrics: calcMemberMetrics(m)
+      }));
+
+      // 목표 달성률 높은 순, 같으면 감량 kg 많은 순으로 순위 산정
+      const ranked = [...enriched].sort((a, b) => {
+        if (Math.abs(b.metrics.achievementPct - a.metrics.achievementPct) > 0.05) {
+          return b.metrics.achievementPct - a.metrics.achievementPct;
+        }
+        return b.metrics.lostKg - a.metrics.lostKg;
+      });
+
+      renderKpis(enriched);
+      renderSummaryTable(ranked);
+      renderMemberCards(enriched);
+
+      const totalLost = enriched.reduce((s, x) => s + x.metrics.lostKg, 0);
+      const totalFines = enriched.reduce((s, x) => s + x.metrics.totalFine, 0);
+      document.getElementById("stickyStatus").textContent =
+        `참여 ${enriched.length}명 · 전체 감량 ${formatKg(totalLost, true)} · 누적 벌금 ${formatWon(totalFines)}`;
+    }
+
+    function selectMember(id) {
+      state.selectedId = id;
+      saveLocalOnly();
+      renderAll();
+    }
+
+    async function onWeightChange(memberId, weekId, rawVal) {
+      const target = state.members.find(m => m.id === memberId);
+      if (!target) return;
+      if (!target.weights) target.weights = {};
+
+      const trimmed = String(rawVal).trim();
+      if (trimmed === "") {
+        delete target.weights[weekId];
+      } else {
+        const num = Number(trimmed);
+        if (Number.isNaN(num) || num <= 0) {
+          showToast("올바른 체중(kg) 숫자를 입력해 주세요.");
+          renderAll();
+          return;
+        }
+        target.weights[weekId] = Math.round(num * 10) / 10;
+      }
+
+      await saveAndSync();
+      showToast(`${target.name} 기록이 반영되었습니다.`);
+    }
+
+    function openJoinModal() {
+      document.getElementById("joinModalTitle").textContent = "챌린지 Join하기 (새 참여자 추가)";
+      document.getElementById("joinSubmitBtn").textContent = "참여 등록";
+      document.getElementById("editMemberId").value = "";
+      document.getElementById("mName").value = "";
+      document.getElementById("mStart").value = "";
+      document.getElementById("mGoal").value = "";
+      document.getElementById("joinModal").classList.add("open");
+      document.getElementById("mName").focus();
+    }
+
+    function openEditModal(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById("joinModalTitle").textContent = "참여자 정보 수정";
+      document.getElementById("joinSubmitBtn").textContent = "수정 저장";
+      document.getElementById("editMemberId").value = m.id;
+      document.getElementById("mName").value = m.name;
+      document.getElementById("mStart").value = m.startWeight;
+      document.getElementById("mGoal").value = m.goalWeight;
+      document.getElementById("joinModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function submitJoinForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editMemberId").value;
+      const name = document.getElementById("mName").value.trim();
+      const startWeight = Math.round(Number(document.getElementById("mStart").value) * 10) / 10;
+      const goalWeight = Math.round(Number(document.getElementById("mGoal").value) * 10) / 10;
+
+      if (!name || Number.isNaN(startWeight) || Number.isNaN(goalWeight)) return;
+
+      if (editId) {
+        const target = state.members.find(x => x.id === editId);
+        if (target) {
+          target.name = name;
+          target.startWeight = startWeight;
+          target.goalWeight = goalWeight;
+          state.selectedId = target.id;
+        }
+        showToast(`${name} 님 정보가 수정되었습니다.`);
+      } else {
+        const newMember = {
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          startWeight,
+          goalWeight,
+          weights: {}
+        };
+        state.members.push(newMember);
+        state.selectedId = newMember.id;
+        showToast(`${name} 님이 챌린지에 Join했습니다!`);
+      }
+
+      closeModal("joinModal");
+      await saveAndSync();
+    }
+
+    async function removeMember(memberId) {
+      const target = state.members.find(x => x.id === memberId);
+      if (!target) return;
+      if (!confirm(`'${target.name}' 참여자를 삭제할까요?`)) return;
+
+      state.members = state.members.filter(x => x.id !== memberId);
+      if (state.selectedId === memberId) {
+        state.selectedId = state.members[0] ? state.members[0].id : null;
+      }
+      await saveAndSync();
+      showToast(`${target.name} 님이 삭제되었습니다.`);
+    }
+
+    async function resetDemoData() {
+      if (!confirm("초기 5인 샘플 데이터로 되돌릴까요? 직접 입력한 내용이 덮어씌워집니다.")) return;
+      state.members = structuredClone(INITIAL_5_MEMBERS);
+      state.selectedId = state.members[0].id;
+      await saveAndSync();
+      showToast("초기 5인 데이터로 리셋되었습니다.");
+    }
+
+    function buildShareUrl(urlVal) {
+      const base = window.location.origin + window.location.pathname;
+      if (!urlVal) return base;
+      return `${base}?db=${encodeURIComponent(urlVal)}`;
+    }
+
+    function openSyncModal() {
+      document.getElementById("dbUrlInput").value = dbUrl;
+      document.getElementById("shareLinkInput").value = buildShareUrl(dbUrl);
+      document.getElementById("syncModal").classList.add("open");
+    }
+
+    async function saveDbUrl() {
+      const inputVal = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
+      if (inputVal && !/^https:\/\/[a-zA-Z0-9.-]+/.test(inputVal)) {
+        showToast("https:// 로 시작하는 올바른 DB URL을 입력해 주세요.");
+        return;
+      }
+      dbUrl = inputVal;
+      if (dbUrl) {
+        localStorage.setItem(DB_KEY, dbUrl);
+      } else {
+        localStorage.removeItem(DB_KEY);
+      }
+      document.getElementById("shareLinkInput").value = buildShareUrl(dbUrl);
+      startPolling();
+      await pushToDbIfEnabled();
+      closeModal("syncModal");
+      showToast(dbUrl ? "실시간 DB가 연결되었습니다." : "로컬 저장 모드로 전환되었습니다.");
+    }
+
+    function disconnectDb() {
+      dbUrl = "";
+      localStorage.removeItem(DB_KEY);
+      document.getElementById("dbUrlInput").value = "";
+      document.getElementById("shareLinkInput").value = buildShareUrl("");
+      startPolling();
+      closeModal("syncModal");
+      showToast("실시간 DB 연결이 해제되었습니다.");
+    }
+
+    async function copyKakaoSummary() {
+      const enriched = state.members.map(m => ({ ...m, metrics: calcMemberMetrics(m) }));
+      const ranked = [...enriched].sort((a, b) => b.metrics.achievementPct - a.metrics.achievementPct);
+
+      const lines = [
+        `🔥 다이어트 챌린지 현황 (${ranked.length}명 참여)`,
+        `기간: 26.12.01 ~ 27.02.28`,
+        `----------------------------`
+      ];
+
+      ranked.forEach((m, idx) => {
+        const met = m.metrics;
+        lines.push(
+          `${idx + 1}. ${m.name} | 시작 ${met.start.toFixed(1)} → 현재 ${met.currentWeight.toFixed(1)} (목표 ${met.goal.toFixed(1)}) | 달성 ${met.achievementPct.toFixed(0)}% | 벌금 ${met.totalFine.toLocaleString("ko-KR")}원`
+        );
+      });
+
+      const totalFines = ranked.reduce((acc, m) => acc + m.metrics.totalFine, 0);
+      lines.push(`----------------------------`);
+      lines.push(`누적 벌금 합계: ${totalFines.toLocaleString("ko-KR")}원`);
+
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("카톡방 공유용 현황이 복사되었습니다!");
+      } catch (e) {
+        prompt("아래 내용을 복사해 카톡방에 붙여넣어 주세요:", text);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replaceAll('"', "&quot;");
+    }
+
+    loadInitialState();
+    renderAll();
+    startPolling();
+  </script>
+</body>
+</html>
