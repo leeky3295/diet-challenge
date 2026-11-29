@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔥 26-27 겨울 다이어트 챌린지 (6인 실시간 트래커)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #E2E8F0;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-content {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-fill {
+            transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 flex justify-center bg-slate-200/80">
+
+    <!-- 모바일 퍼스트 앱 컨테이너 -->
+    <div class="w-full max-w-md bg-[#F8FAFC] min-h-screen shadow-2xl relative flex flex-col">
+
+        <!-- 1. 상단 대시보드 헤더 -->
+        <header class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white px-5 pt-5 pb-8 rounded-b-[2rem] shadow-lg relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 bottom-0 w-32 h-32 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+
+            <!-- 상단 상태 배지 & 실시간 동기화 설정 버튼 -->
+            <div class="flex justify-between items-center relative z-10 mb-2.5">
+                <div class="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/10">
+                    <span id="header-dday" class="text-emerald-300">D-Day</span>
+                    <span class="opacity-40">|</span>
+                    <span id="header-week-badge" class="text-amber-300">12/01 ~ 02/28</span>
+                </div>
+
+                <button onclick="openSyncModal()" id="sync-status-btn" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition border border-white/15">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="sync-label">🔗 실시간 동기화 설정</span>
+                </button>
+            </div>
+
+            <!-- 타이틀 -->
+            <div class="relative z-10">
+                <h1 class="text-xl font-extrabold tracking-tight leading-snug">
+                    🔥 26-27 겨울 다이어트 챌린지
+                </h1>
+                <p class="text-xs text-slate-300 mt-0.5 font-medium">
+                    2026.12.01 ~ 2027.02.28 · 매주 월요일 공유 (6인방)
+                </p>
+            </div>
+
+            <!-- 전체 요약 카드 3종 (총 누적 벌금 / 6인 평균 달성률 / 등록 멤버 수) -->
+            <div class="grid grid-cols-3 gap-2.5 mt-4 relative z-10">
+                <div class="bg-white/95 backdrop-blur-md text-slate-900 p-3 rounded-2xl shadow-sm text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">총 누적 벌금</p>
+                    <p id="stat-total-fine" class="text-base font-extrabold text-rose-600 mt-0.5">0원</p>
+                </div>
+                <div class="bg-white/95 backdrop-blur-md text-slate-900 p-3 rounded-2xl shadow-sm text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">평균 달성률</p>
+                    <p id="stat-avg-progress" class="text-base font-extrabold text-emerald-600 mt-0.5">0%</p>
+                </div>
+                <div class="bg-white/95 backdrop-blur-md text-slate-900 p-3 rounded-2xl shadow-sm text-center">
+                    <p class="text-[11px] font-semibold text-slate-500">참여 등록</p>
+                    <p id="stat-registered-count" class="text-base font-extrabold text-sky-600 mt-0.5">0 / 6명</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 상단 탭 네비게이션 -->
+        <nav class="px-4 -mt-4 relative z-20">
+            <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-100 grid grid-cols-3 gap-1">
+                <button onclick="switchTab('status')" id="tab-btn-status" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all bg-slate-900 text-white shadow-sm">
+                    📊 6인 현황판
+                </button>
+                <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-500 hover:bg-slate-50">
+                    ✍️ 주간 기록·등록
+                </button>
+                <button onclick="switchTab('rules')" id="tab-btn-rules" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-500 hover:bg-slate-50">
+                    📜 규칙·벌금표
+                </button>
+            </div>
+        </nav>
+
+        <!-- 3. 메인 콘텐츠 영역 -->
+        <main class="flex-1 px-4 pt-4 pb-6 space-y-4">
+
+            <!-- ========================================== -->
+            <!-- [TAB 1] 6인 현황판 (Status)                  -->
+            <!-- ========================================== -->
+            <section id="view-status" class="tab-content space-y-3.5">
+
+                <!-- 상단 뷰 모드 전환 & 새로고침 -->
+                <div class="flex items-center justify-between bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setStatusViewMode('card')" id="btn-mode-card" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">
+                            6인 카드뷰
+                        </button>
+                        <button onclick="setStatusViewMode('table')" id="btn-mode-table" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+                            한눈에 비교표
+                        </button>
+                    </div>
+
+                    <button onclick="manualSyncRefresh()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition flex items-center gap-1 active:scale-95">
+                        <span>🔄 새로고침</span>
+                    </button>
+                </div>
+
+                <!-- 현재 적용 중인 월별 벌금 룰 안내 배너 -->
+                <div id="active-rule-banner" class="p-3 rounded-2xl border text-xs flex items-center justify-between">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+
+                <!-- [뷰 A] 6인 상세 카드 리스트 (미등록 슬롯은 + 내 정보 등록하기 버튼 표시) -->
+                <div id="status-card-container" class="space-y-3">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+
+                <!-- [뷰 B] 6인 한눈에 비교 요약 테이블 -->
+                <div id="status-table-container" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex justify-between items-center">
+                        <h3 class="text-xs font-extrabold text-slate-800">📋 6인 시작 · 현재 · 목표 비교표</h3>
+                        <span class="text-[10px] font-semibold text-slate-400">단위: kg / 원</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-500 bg-slate-50/50">
+                                    <th class="py-2.5 pl-3 pr-1">멤버</th>
+                                    <th class="py-2.5 px-1.5 text-right">시작</th>
+                                    <th class="py-2.5 px-1.5 text-right text-slate-800">현재</th>
+                                    <th class="py-2.5 px-1.5 text-right text-emerald-600">목표</th>
+                                    <th class="py-2.5 pl-1.5 pr-3 text-right text-rose-600">누적벌금</th>
+                                </tr>
+                            </thead>
+                            <tbody id="status-summary-tbody" class="divide-y divide-slate-100 text-xs">
+                                <!-- JS 동적 렌더링 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- [TAB 2] 주간 기록 & 내 프로필 직접 등록/수정    -->
+            <!-- ========================================== -->
+            <section id="view-input" class="tab-content hidden space-y-4">
+
+                <!-- 1. 슬롯(1~6번) 선택 카드 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-slate-900">1️⃣ 본인 슬롯 선택 (1~6번)</h2>
+                        <span class="text-[11px] font-semibold text-slate-400">각자 본인 칸을 선택하세요</span>
+                    </div>
+                    <div id="input-member-grid" class="grid grid-cols-3 gap-2">
+                        <!-- JS로 6개 슬롯 버튼 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 2. 선택한 슬롯의 내 정보(이름 / 시작 / 목표) 직접 등록·수정 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span id="profile-slot-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-900 text-white">슬롯 1</span>
+                            <h3 class="text-sm font-extrabold text-slate-900">내 기본 정보 & 목표 설정</h3>
+                        </div>
+                        <button type="button" onclick="resetSingleSlot()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition">
+                            슬롯 비우기
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">이름 / 닉네임</label>
+                            <input type="text" id="edit-member-name" placeholder="예: 민지" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">시작 (12/1 kg)</label>
+                            <input type="number" step="0.1" id="edit-member-start" placeholder="60.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-700 mb-1">목표 (2/28 kg)</label>
+                            <input type="number" step="0.1" id="edit-member-target" placeholder="55.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-emerald-700 focus:outline-none focus:border-emerald-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveSlotProfile()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+                        💾 내 이름 · 시작 · 목표 체중 저장
+                    </button>
+                </div>
+
+                <!-- 3. 매주 월요일 주간 체중 입력 및 실시간 벌금 판정 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="text-sm font-extrabold text-slate-900">2️⃣ 매주 월요일 몸무게 입력</h3>
+                        <span id="input-rule-tag" class="text-[10px] font-extrabold px-2 py-1 rounded-lg bg-amber-100 text-amber-800">
+                            12월 특별룰
+                        </span>
+                    </div>
+
+                    <!-- 주차 선택 드롭다운 -->
+                    <div>
+                        <label for="input-week-select" class="block text-[11px] font-bold text-slate-600 mb-1">공유 주차 선택 (1주차 ~ 13주차)</label>
+                        <select id="input-week-select" onchange="onWeekSelectChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-emerald-500">
+                            <!-- JS 동적 렌더링 -->
+                        </select>
+                    </div>
+
+                    <!-- 체중 입력 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="input-weight-val" class="text-[11px] font-bold text-slate-600">측정 몸무게 (kg)</label>
+                            <span id="input-prev-info" class="text-[11px] font-semibold text-slate-500">비교 기준: - kg</span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" step="0.1" id="input-weight-val" oninput="updateInputPreview()" placeholder="예: 59.4" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">kg</span>
+                        </div>
+                    </div>
+
+                    <!-- 실시간 벌금 계산 판정 미리보기 -->
+                    <div id="input-preview-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-semibold text-slate-500">직전 기준 대비 증감</span>
+                            <span id="preview-diff" class="font-extrabold text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-semibold text-slate-500">규칙 판정 결과</span>
+                            <span id="preview-status" class="font-bold text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs pt-1.5 border-t border-slate-200/80">
+                            <span class="font-extrabold text-slate-700">이번 주차 벌금</span>
+                            <span id="preview-fine" class="text-sm font-extrabold text-emerald-600">0원</span>
+                        </div>
+                    </div>
+
+                    <!-- 저장 / 삭제 버튼 -->
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveWeeklyWeight()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs py-3.5 rounded-xl shadow-md shadow-emerald-600/20 transition">
+                            ✅ 체중 등록 및 실시간 반영
+                        </button>
+                        <button type="button" onclick="deleteWeeklyWeight()" class="px-3.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 font-bold text-xs py-3.5 rounded-xl transition">
+                            삭제
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- [TAB 3] 규칙 & 13주 전체 벌금 상세표          -->
+            <!-- ========================================== -->
+            <section id="view-rules" class="tab-content hidden space-y-4">
+
+                <!-- 5대 공식 규칙 카드 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">📜</span>
+                        <h2 class="text-sm font-extrabold text-slate-900">26-27 다이어트 챌린지 공식 규칙</h2>
+                    </div>
+
+                    <ul class="space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-100 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <span class="font-extrabold text-emerald-600 shrink-0">1. 기간:</span>
+                            <span><strong>2026.12.01 ~ 2027.02.28</strong> (총 13주차)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-extrabold text-emerald-600 shrink-0">2. 공유:</span>
+                            <span><strong>매주 월요일</strong> 체중 측정 후 공유 (시간 상관 없음)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-extrabold text-sky-600 shrink-0">3. 1월/2월:</span>
+                            <span>전주보다 초과 시 <strong>벌금 5,000원</strong>, 이하 또는 같을 경우 <strong>0원</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-extrabold text-rose-600 shrink-0">4. 연속증가:</span>
+                            <span><strong>2주 연속 증가 시 벌금 10,000원</strong>, <strong>3주 연속 증가 시 벌금 15,000원</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-extrabold text-amber-600 shrink-0">5. 12월 특례:</span>
+                            <span>단, 12월은 <strong>2주 연속 목표 달성 실패(전주 대비 증가) 시 벌금 5,000원</strong></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 13주 전체 주차별 체중 & 벌금 매트릭스 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800">🗓️ 13주 전체 주차별 기록 & 벌금 내역</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">좌우로 스크롤하여 주차별 증감과 벌금을 확인하세요</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead id="matrix-thead" class="bg-slate-50/80 border-b border-slate-200 text-[10px] font-bold text-slate-500">
+                                <!-- JS 동적 렌더링 -->
+                            </thead>
+                            <tbody id="matrix-tbody" class="divide-y divide-slate-100 text-[11px]">
+                                <!-- JS 동적 렌더링 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 데이터 초기화 / 샘플 미리보기 도구 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+                    <h3 class="text-xs font-extrabold text-slate-800">🛠️ 테스트 및 초기화 도구</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openConfirmModal('sample')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                            🧪 샘플 데이터 채우기
+                        </button>
+                        <button type="button" onclick="openConfirmModal('clean')" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                            🗑️ 전체 슬롯 비우기
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- 하단 고정 액션 바: 카톡방 현황 복사 & 공동 DB 링크 복사 -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 z-30 flex items-center gap-2">
+            <button type="button" onclick="copyKakaoSummary()" class="flex-[1.3] bg-[#FEE500] hover:bg-yellow-400 active:scale-95 text-[#3C1E1E] font-extrabold text-xs py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                <span>📋 카톡방 현황 복사</span>
+            </button>
+            <button type="button" onclick="copyShareLink()" class="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+                <span>🔗 공동 링크 복사</span>
+            </button>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-msg">알림</span>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- [MODAL] Firebase 실시간 동기화 설정 모달      -->
+        <!-- ========================================== -->
+        <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">🔗 6인 실시간 공동 저장소 연결</h3>
+                    <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Firebase Realtime Database 주소 하나만 연결하면, <strong>6명이 각자 핸드폰에서 입력한 몸무게가 실시간으로 모두에게 동기화</strong>됩니다.
+                </p>
+
+                <!-- 3분 세팅 초간단 가이드 -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-[11px] text-slate-600 space-y-1.5">
+                    <p class="font-extrabold text-slate-800">💡 무료 Firebase DB 주소 만드는 법 (1분):</p>
+                    <p>1. <span class="font-bold text-sky-700">console.firebase.google.com</span> 접속 → 프로젝트 만들기</p>
+                    <p>2. 좌측 메뉴 <strong>빌드 → Realtime Database</strong> → 데이터베이스 만들기 (<strong>테스트 모드</strong> 선택)</p>
+                    <p>3. 생성된 상단 URL(예: <code class="bg-white px-1 rounded border">https://xxx.firebaseio.com</code>) 복사 후 아래에 붙여넣기!</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Realtime Database URL</label>
+                    <input type="url" id="firebase-url-input" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="saveFirebaseUrl()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+                        ✅ 연결 및 동기화 시작
+                    </button>
+                    <button type="button" onclick="disconnectFirebaseUrl()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                        연결 해제 (로컬모드)
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <button type="button" onclick="copyShareLink()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+                        🔗 DB 연결 포함된 카톡방 공유 링크 복사
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 커스텀 확인 모달 (샘플 적용 / 초기화) -->
+        <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
+                <h3 id="modal-title" class="text-base font-extrabold text-slate-900">확인</h3>
+                <p id="modal-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
+                        취소
+                    </button>
+                    <button type="button" id="modal-confirm-btn" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 챌린지 일정 및 6인 슬롯 상수 정의 (2026.12.01 ~ 2027.02.28, 총 13주)
+         * ============================================================================
+         */
+        const CHALLENGE_START = '2026-12-01';
+        const CHALLENGE_END = '2027-02-28';
+        const LOCAL_DATA_KEY = 'diet_challenge_26_27_slots_v2';
+        const LOCAL_DB_URL_KEY = 'diet_challenge_26_27_fb_url';
+
+        const WEEKS_SCHEDULE = [
+            { week: 1,  date: '2026-12-07', label: '1주차 · 12/07(월)', monthRule: 'DEC' },
+            { week: 2,  date: '2026-12-14', label: '2주차 · 12/14(월)', monthRule: 'DEC' },
+            { week: 3,  date: '2026-12-21', label: '3주차 · 12/21(월)', monthRule: 'DEC' },
+            { week: 4,  date: '2026-12-28', label: '4주차 · 12/28(월)', monthRule: 'DEC' },
+            { week: 5,  date: '2027-01-04', label: '5주차 · 01/04(월)', monthRule: 'JAN_FEB' },
+            { week: 6,  date: '2027-01-11', label: '6주차 · 01/11(월)', monthRule: 'JAN_FEB' },
+            { week: 7,  date: '2027-01-18', label: '7주차 · 01/18(월)', monthRule: 'JAN_FEB' },
+            { week: 8,  date: '2027-01-25', label: '8주차 · 01/25(월)', monthRule: 'JAN_FEB' },
+            { week: 9,  date: '2027-02-01', label: '9주차 · 02/01(월)', monthRule: 'JAN_FEB' },
+            { week: 10, date: '2027-02-08', label: '10주차 · 02/08(월)', monthRule: 'JAN_FEB' },
+            { week: 11, date: '2027-02-15', label: '11주차 · 02/15(월)', monthRule: 'JAN_FEB' },
+            { week: 12, date: '2027-02-22', label: '12주차 · 02/22(월)', monthRule: 'JAN_FEB' },
+            { week: 13, date: '2027-02-28', label: '13주차 · 02/28(최종)', monthRule: 'JAN_FEB' }
+        ];
+
+        const AVATAR_STYLES = [
+            { emoji: '🦁', bg: 'bg-amber-100 text-amber-800', stroke: '#D97706' },
+            { emoji: '🐰', bg: 'bg-rose-100 text-rose-800', stroke: '#E11D48' },
+            { emoji: '🦊', bg: 'bg-orange-100 text-orange-800', stroke: '#EA580C' },
+            { emoji: '🐻', bg: 'bg-emerald-100 text-emerald-800', stroke: '#059669' },
+            { emoji: '🐼', bg: 'bg-sky-100 text-sky-800', stroke: '#0284C7' },
+            { emoji: '🐯', bg: 'bg-purple-100 text-purple-800', stroke: '#7C3AED' }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. 6인 슬롯 초기 데이터 생성 (각자 등록 가능한 빈 슬롯 / 샘플 슬롯)
+         * ============================================================================
+         */
+        function createEmptySlots() {
+            return Array.from({ length: 6 }, (_, i) => ({
+                slotId: i + 1,
+                registered: false,
+                name: '',
+                startWeight: null,
+                targetWeight: null,
+                records: {}
+            }));
+        }
+
+        function createSampleSlots() {
+            return [
+                {
+                    slotId: 1, registered: true, name: '민지',
+                    startWeight: 58.5, targetWeight: 53.0,
+                    records: { 1: 58.0, 2: 57.4, 3: 57.2, 4: 56.5, 5: 55.9, 6: 55.3 }
+                },
+                {
+                    slotId: 2, registered: true, name: '현우',
+                    startWeight: 84.0, targetWeight: 76.0,
+                    records: { 1: 83.2, 2: 83.6, 3: 84.1, 4: 83.0, 5: 82.1, 6: 81.4 }
+                },
+                {
+                    slotId: 3, registered: true, name: '수빈',
+                    startWeight: 63.0, targetWeight: 57.5,
+                    records: { 1: 62.5, 2: 62.0, 3: 62.4, 4: 62.9, 5: 63.3, 6: 62.2 }
+                },
+                {
+                    slotId: 4, registered: true, name: '지훈',
+                    startWeight: 77.5, targetWeight: 71.0,
+                    records: { 1: 76.8, 2: 76.2, 3: 75.8, 4: 75.5, 5: 76.0, 6: 75.1 }
+                },
+                {
+                    slotId: 5, registered: false, name: '',
+                    startWeight: null, targetWeight: null, records: {}
+                },
+                {
+                    slotId: 6, registered: false, name: '',
+                    startWeight: null, targetWeight: null, records: {}
+                }
+            ];
+        }
+
+        // 로컬 UI 상태 + 공유 데이터 상태
+        let uiState = {
+            selectedSlotId: 1,
+            selectedWeek: 1,
+            statusViewMode: 'card',
+            firebaseUrl: '',
+            syncConnected: false
+        };
+
+        let sharedSlots = createEmptySlots();
+        let syncPollInterval = null;
+
+        /**
+         * ============================================================================
+         * 3. 실시간 공유 DB (Firebase Realtime Database REST API + URL 파라미터 ?db=)
+         * ============================================================================
+         */
+        function normalizeFirebaseUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let clean = rawUrl.trim();
+            if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+                clean = 'https://' + clean;
+            }
+            // 끝 슬래시 및 .json 제거
+            clean = clean.replace(/\/+$/, '').replace(/\.json$/, '');
+            return clean;
+        }
+
+        function initFirebaseFromUrlOrStorage() {
+            const params = new URLSearchParams(window.location.search);
+            const dbParam = params.get('db');
+            if (dbParam) {
+                const normalized = normalizeFirebaseUrl(decodeURIComponent(dbParam));
+                uiState.firebaseUrl = normalized;
+                localStorage.setItem(LOCAL_DB_URL_KEY, normalized);
+            } else {
+                const savedUrl = localStorage.getItem(LOCAL_DB_URL_KEY);
+                if (savedUrl) {
+                    uiState.firebaseUrl = normalizeFirebaseUrl(savedUrl);
+                }
+            }
+        }
+
+        // Firebase에서 6인 슬롯 데이터 가져오기
+        async function fetchFromFirebase(silent = true) {
+            if (!uiState.firebaseUrl) return false;
+            try {
+                const endpoint = `${uiState.firebaseUrl}/diet_challenge_26_27.json`;
+                const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                uiState.syncConnected = true;
+                updateSyncBadgeUI();
+
+                if (data && Array.isArray(data.slots) && data.slots.length === 6) {
+                    // Firebase는 빈 객체를 생략하므로 records 보정
+                    sharedSlots = data.slots.map((s, idx) => ({
+                        slotId: idx + 1,
+                        registered: Boolean(s.registered),
+                        name: s.name || '',
+                        startWeight: s.startWeight !== undefined && s.startWeight !== null ? Number(s.startWeight) : null,
+                        targetWeight: s.targetWeight !== undefined && s.targetWeight !== null ? Number(s.targetWeight) : null,
+                        records: s.records && typeof s.records === 'object' ? s.records : {}
+                    }));
+                    saveToLocalBackup();
+                    renderAll();
+                } else if (data === null) {
+                    // DB가 비어 있으면 현재 로컬 상태를 초기 업로드
+                    await pushToFirebase(true);
+                }
+
+                if (!silent) showToast('🔄 실시간 공동 저장소와 동기화되었습니다.');
+                return true;
+            } catch (err) {
+                console.error('Firebase fetch error:', err);
+                uiState.syncConnected = false;
+                updateSyncBadgeUI();
+                if (!silent) showToast('⚠️ 공동 DB 연결을 확인해주세요. (테스트 모드 권한 필요)');
+                return false;
+            }
+        }
+
+        // Firebase에 6인 슬롯 데이터 저장하기
+        async function pushToFirebase(silent = false) {
+            saveToLocalBackup();
+            if (!uiState.firebaseUrl) return true;
+
+            try {
+                const endpoint = `${uiState.firebaseUrl}/diet_challenge_26_27.json`;
+                const payload = {
+                    updatedAt: new Date().toISOString(),
+                    slots: sharedSlots
+                };
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                uiState.syncConnected = true;
+                updateSyncBadgeUI();
+                return true;
+            } catch (err) {
+                console.error('Firebase push error:', err);
+                uiState.syncConnected = false;
+                updateSyncBadgeUI();
+                if (!silent) showToast('⚠️ 원격 DB 저장 실패 (로컬에는 임시 저장됨)');
+                return false;
+            }
+        }
+
+        function saveToLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(sharedSlots));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function loadFromLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_DATA_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length === 6) {
+                        sharedSlots = parsed.map((s, idx) => ({
+                            slotId: idx + 1,
+                            registered: Boolean(s.registered),
+                            name: s.name || '',
+                            startWeight: s.startWeight !== null ? Number(s.startWeight) : null,
+                            targetWeight: s.targetWeight !== null ? Number(s.targetWeight) : null,
+                            records: s.records || {}
+                        }));
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            // 처음 접속 시 기본 빈 슬롯 6개 제공 (각자 바로 등록 가능)
+            sharedSlots = createEmptySlots();
+        }
+
+        function startSyncPolling() {
+            if (syncPollInterval) clearInterval(syncPollInterval);
+            if (uiState.firebaseUrl) {
+                // 8초마다 다른 멤버가 입력한 변경사항 자동 동기화
+                syncPollInterval = setInterval(() => {
+                    fetchFromFirebase(true);
+                }, 8000);
+            }
+        }
+
+        function updateSyncBadgeUI() {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (!uiState.firebaseUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                label.textContent = '🔗 실시간 동기화 설정';
+            } else if (uiState.syncConnected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                label.textContent = '🟢 6인 실시간 동기화중';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                label.textContent = '🔴 DB 연결 확인필요';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. 핵심 벌금 계산 엔진 (12월 특별룰 & 1~2월 연속 증가 가중룰)
+         * ============================================================================
+         */
+        function evaluateSlotTimeline(slot) {
+            if (!slot.registered || slot.startWeight === null || slot.targetWeight === null) {
+                return {
+                    registered: false,
+                    latestWeight: null,
+                    latestWeek: 0,
+                    latestDiffFromPrev: 0,
+                    totalLost: 0,
+                    remainingToGoal: 0,
+                    progressPercent: 0,
+                    clampedPercent: 0,
+                    totalFine: 0,
+                    consecutiveIncreaseCount: 0,
+                    consecutiveLossCount: 0,
+                    currentBadge: { text: '미등록 슬롯', style: 'bg-slate-100 text-slate-500' },
+                    weeklyDetails: {}
+                };
+            }
+
+            let prevWeight = slot.startWeight;
+            let consecutiveIncreaseCount = 0;
+            let consecutiveLossCount = 0;
+            let totalFine = 0;
+
+            const weeklyDetails = {};
+            let latestWeight = slot.startWeight;
+            let latestWeek = 0;
+            let latestDiffFromPrev = 0;
+
+            for (const wInfo of WEEKS_SCHEDULE) {
+                const w = wInfo.week;
+                const val = slot.records ? slot.records[w] : undefined;
+
+                if (val !== undefined && val !== null && !isNaN(val)) {
+                    const weight = +Number(val).toFixed(1);
+                    const diff = +(weight - prevWeight).toFixed(1);
+                    let fine = 0;
+                    let statusLabel = '';
+
+                    if (diff > 0) {
+                        consecutiveIncreaseCount += 1;
+                        consecutiveLossCount = 0;
+
+                        if (wInfo.monthRule === 'DEC') {
+                            // 12월: 2주 연속 목표 달성 실패(증가) 시 벌금 5,000원
+                            if (consecutiveIncreaseCount >= 2) {
+                                fine = 5000;
+                                statusLabel = `🚨 12월 ${consecutiveIncreaseCount}주 연속 증가 (벌금 5천원)`;
+                            } else {
+                                fine = 0;
+                                statusLabel = `⚠️ 12월 1주 증가 (유예 0원)`;
+                            }
+                        } else {
+                            // 1월~2월: 1주 5천원 / 2주 연속 1만원 / 3주 이상 연속 1.5만원
+                            if (consecutiveIncreaseCount === 1) {
+                                fine = 5000;
+                                statusLabel = `⚠️ 전주 초과 (벌금 5천원)`;
+                            } else if (consecutiveIncreaseCount === 2) {
+                                fine = 10000;
+                                statusLabel = `🚨 2주 연속 증가 (벌금 1만원)`;
+                            } else {
+                                fine = 15000;
+                                statusLabel = `🔥 ${consecutiveIncreaseCount}주 연속 증가 (벌금 1.5만원)`;
+                            }
+                        }
+                    } else {
+                        consecutiveIncreaseCount = 0;
+                        if (diff < 0) {
+                            consecutiveLossCount += 1;
+                            statusLabel = consecutiveLossCount >= 2
+                                ? `🔥 ${consecutiveLossCount}주 연속 감량 (0원)`
+                                : `✅ 감량 성공 (0원)`;
+                        } else {
+                            consecutiveLossCount = 0;
+                            statusLabel = `✅ 체중 유지 (0원)`;
+                        }
+                        fine = 0;
+                    }
+
+                    totalFine += fine;
+                    weeklyDetails[w] = {
+                        week: w,
+                        weight,
+                        prevWeight,
+                        diff,
+                        fine,
+                        consecutiveIncreaseCount,
+                        statusLabel
+                    };
+
+                    prevWeight = weight;
+                    latestWeight = weight;
+                    latestWeek = w;
+                    latestDiffFromPrev = diff;
+                }
+            }
+
+            const totalLost = +(slot.startWeight - latestWeight).toFixed(1);
+            const goalToLose = +(slot.startWeight - slot.targetWeight).toFixed(1);
+            const remainingToGoal = +(latestWeight - slot.targetWeight).toFixed(1);
+
+            let progressPercent = 0;
+            if (goalToLose > 0) {
+                progressPercent = Math.round((totalLost / goalToLose) * 100);
+            } else if (totalLost > 0) {
+                progressPercent = 100;
+            }
+            const clampedPercent = Math.max(0, Math.min(100, progressPercent));
+
+            let currentBadge = { text: '12/1 시작 대기', style: 'bg-slate-100 text-slate-600' };
+            if (latestWeek > 0) {
+                if (consecutiveIncreaseCount >= 3) {
+                    currentBadge = { text: `🚨 ${consecutiveIncreaseCount}주 연속 증가`, style: 'bg-rose-100 text-rose-700 border border-rose-200' };
+                } else if (consecutiveIncreaseCount === 2) {
+                    currentBadge = { text: '🚨 2주 연속 증가', style: 'bg-rose-100 text-rose-700 border border-rose-200' };
+                } else if (consecutiveIncreaseCount === 1) {
+                    currentBadge = { text: '⚠️ 1주 증가 주의', style: 'bg-amber-100 text-amber-800 border border-amber-200' };
+                } else if (consecutiveLossCount >= 2) {
+                    currentBadge = { text: `🔥 ${consecutiveLossCount}주 연속 감량`, style: 'bg-emerald-100 text-emerald-700 border border-emerald-200' };
+                } else {
+                    currentBadge = { text: '✅ 순항중', style: 'bg-sky-100 text-sky-700 border border-sky-200' };
+                }
+            }
+
+            return {
+                registered: true,
+                latestWeight,
+                latestWeek,
+                latestDiffFromPrev,
+                totalLost,
+                remainingToGoal,
+                progressPercent,
+                clampedPercent,
+                totalFine,
+                consecutiveIncreaseCount,
+                consecutiveLossCount,
+                currentBadge,
+                weeklyDetails
+            };
+        }
+
+        // 미니 SVG 추이 차트 생성기
+        function buildMiniSparklineSVG(slot, evalRes, strokeColor) {
+            const points = [slot.startWeight];
+            for (const wInfo of WEEKS_SCHEDULE) {
+                if (evalRes.weeklyDetails[wInfo.week]) {
+                    points.push(evalRes.weeklyDetails[wInfo.week].weight);
+                }
+            }
+            if (points.length < 2) {
+                return `<span class="text-[10px] text-slate-400">주간 기록이 쌓이면 추이 그래프가 표시됩니다</span>`;
+            }
+
+            const width = 120;
+            const height = 28;
+            const pad = 4;
+            const minVal = Math.min(...points, slot.targetWeight);
+            const maxVal = Math.max(...points, slot.startWeight);
+            const range = maxVal - minVal || 1;
+
+            const coords = points.map((val, idx) => {
+                const x = pad + (idx / (points.length - 1)) * (width - pad * 2);
+                const y = height - pad - ((val - minVal) / range) * (height - pad * 2);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+
+            const lastCoord = coords[coords.length - 1].split(',');
+
+            return `
+                <div class="flex items-center justify-between bg-slate-50/80 px-2.5 py-1.5 rounded-xl border border-slate-100">
+                    <span class="text-[10px] font-bold text-slate-400">체중 변화 추이 (${points.length - 1}회 공유)</span>
+                    <svg width="${width}" height="${height}" class="overflow-visible">
+                        <polyline fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+                        <circle cx="${lastCoord[0]}" cy="${lastCoord[1]}" r="3" fill="${strokeColor}" />
+                    </svg>
+                </div>
+            `;
+        }
+
+        /**
+         * ============================================================================
+         * 5. 초기화 및 전체 화면 렌더링 파이프라인
+         * ============================================================================
+         */
+        window.onload = async function () {
+            initWeekSelectOptions();
+            initFirebaseFromUrlOrStorage();
+            loadFromLocalBackup();
+            updateSyncBadgeUI();
+            renderAll();
+
+            if (uiState.firebaseUrl) {
+                await fetchFromFirebase(true);
+                startSyncPolling();
+            }
+        };
+
+        function renderAll() {
+            renderHeaderSummary();
+            renderStatusTab();
+            renderInputTab();
+            renderRulesTab();
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['status', 'input', 'rules'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all bg-slate-900 text-white shadow-sm';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-500 hover:bg-slate-50';
+                }
+            });
+
+            if (tabName === 'input') renderInputTab();
+            if (tabName === 'rules') renderRulesTab();
+        }
+
+        function openSlotToRegister(slotId) {
+            uiState.selectedSlotId = slotId;
+            switchTab('input');
+            setTimeout(() => {
+                const nameInput = document.getElementById('edit-member-name');
+                if (nameInput) nameInput.focus();
+            }, 120);
+        }
+
+        function setStatusViewMode(mode) {
+            uiState.statusViewMode = mode;
+            renderStatusTab();
+        }
+
+        /**
+         * 상단 헤더 요약 렌더링
+         */
+        function renderHeaderSummary() {
+            const now = new Date();
+            const start = new Date(CHALLENGE_START + 'T00:00:00');
+            const end = new Date(CHALLENGE_END + 'T23:59:59');
+
+            let ddayStr = '';
+            if (now < start) {
+                const diff = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
+                ddayStr = `시작 D-${diff}`;
+            } else if (now <= end) {
+                const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+                ddayStr = `종료 D-${diff}`;
+            } else {
+                ddayStr = '챌린지 종료';
+            }
+            document.getElementById('header-dday').textContent = ddayStr;
+
+            let registeredCount = 0;
+            let totalFineAll = 0;
+            let sumProgress = 0;
+            let maxWeek = 0;
+
+            sharedSlots.forEach(slot => {
+                const ev = evaluateSlotTimeline(slot);
+                if (ev.registered) {
+                    registeredCount += 1;
+                    totalFineAll += ev.totalFine;
+                    sumProgress += ev.progressPercent;
+                    if (ev.latestWeek > maxWeek) maxWeek = ev.latestWeek;
+                }
+            });
+
+            document.getElementById('header-week-badge').textContent = maxWeek > 0
+                ? `${maxWeek}주차까지 기록됨`
+                : '12/01 ~ 02/28';
+
+            document.getElementById('stat-total-fine').textContent = `${totalFineAll.toLocaleString()}원`;
+            const avgProg = registeredCount > 0 ? Math.round(sumProgress / registeredCount) : 0;
+            document.getElementById('stat-avg-progress').textContent = `${avgProg}%`;
+            document.getElementById('stat-registered-count').textContent = `${registeredCount} / 6명`;
+        }
+
+        /**
+         * [TAB 1] 6인 현황판 렌더링 (등록된 멤버 카드 + 미등록 슬롯 + 내 정보 등록하기 버튼)
+         */
+        function renderStatusTab() {
+            const isCard = uiState.statusViewMode === 'card';
+            const btnCard = document.getElementById('btn-mode-card');
+            const btnTable = document.getElementById('btn-mode-table');
+            const cardContainer = document.getElementById('status-card-container');
+            const tableContainer = document.getElementById('status-table-container');
+
+            if (isCard) {
+                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
+                btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition';
+                cardContainer.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+            } else {
+                btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
+                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition';
+                tableContainer.classList.remove('hidden');
+                cardContainer.classList.add('hidden');
+            }
+
+            // 등록된 멤버는 달성률 순 정렬, 미등록 슬롯은 하단 배치
+            const evaluatedList = sharedSlots.map((slot, idx) => ({
+                slot,
+                style: AVATAR_STYLES[idx % AVATAR_STYLES.length],
+                eval: evaluateSlotTimeline(slot)
+            })).sort((a, b) => {
+                if (a.eval.registered !== b.eval.registered) {
+                    return a.eval.registered ? -1 : 1;
+                }
+                if (!a.eval.registered) return a.slot.slotId - b.slot.slotId;
+                if (b.eval.progressPercent !== a.eval.progressPercent) {
+                    return b.eval.progressPercent - a.eval.progressPercent;
+                }
+                return b.eval.totalLost - a.eval.totalLost;
+            });
+
+            // 현재 적용 규칙 배너
+            const maxWeek = Math.max(...evaluatedList.map(i => i.eval.latestWeek), 1);
+            const banner = document.getElementById('active-rule-banner');
+            if (maxWeek <= 4) {
+                banner.className = 'p-3 rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-900 text-xs flex items-center justify-between';
+                banner.innerHTML = `
+                    <div>
+                        <span class="font-extrabold">🎄 12월 특별룰 구간 (1~4주차)</span>
+                        <p class="text-[11px] text-amber-700 mt-0.5">2주 연속 목표 달성 실패(증가) 시 벌금 5,000원</p>
+                    </div>
+                    <span class="text-[11px] font-extrabold bg-amber-200/70 px-2 py-1 rounded-lg shrink-0">12월룰</span>
+                `;
+            } else {
+                banner.className = 'p-3 rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-900 text-xs flex items-center justify-between';
+                banner.innerHTML = `
+                    <div>
+                        <span class="font-extrabold">🔥 1~2월 정규 벌금룰 구간 (${maxWeek}주차)</span>
+                        <p class="text-[11px] text-rose-700 mt-0.5">초과 5천원 · 2주 연속 1만원 · 3주 연속 1.5만원</p>
+                    </div>
+                    <span class="text-[11px] font-extrabold bg-rose-200/70 px-2 py-1 rounded-lg shrink-0">정규룰</span>
+                `;
+            }
+
+            // 1) 상세 카드 뷰 렌더링
+            let registeredRank = 0;
+            cardContainer.innerHTML = evaluatedList.map(item => {
+                const { slot, style, eval: ev } = item;
+
+                // 미등록 슬롯 카드 -> 각자가 바로 클릭해 내 정보 등록 가능
+                if (!ev.registered) {
+                    return `
+                        <div class="bg-white/80 p-4 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-base font-extrabold">
+                                    #${slot.slotId}
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-700">참여자 슬롯 ${slot.slotId} (비어있음)</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">이름, 시작·목표 몸무게를 직접 등록하세요</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openSlotToRegister(${slot.slotId})" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-xs transition shrink-0">
+                                + 내 정보 등록하기
+                            </button>
+                        </div>
+                    `;
+                }
+
+                registeredRank += 1;
+                let rankDisplay = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center">${registeredRank}</span>`;
+                if (registeredRank === 1) rankDisplay = `<span class="text-xl leading-none">🥇</span>`;
+                else if (registeredRank === 2) rankDisplay = `<span class="text-xl leading-none">🥈</span>`;
+                else if (registeredRank === 3) rankDisplay = `<span class="text-xl leading-none">🥉</span>`;
+
+                const totalDiffVal = +(ev.latestWeight - slot.startWeight).toFixed(1);
+                const totalDiffText = totalDiffVal < 0
+                    ? `${totalDiffVal}kg`
+                    : (totalDiffVal > 0 ? `+${totalDiffVal}kg` : '0.0kg');
+                const totalDiffColor = totalDiffVal < 0
+                    ? 'text-emerald-600'
+                    : (totalDiffVal > 0 ? 'text-rose-600' : 'text-slate-500');
+
+                let prevWeekText = '첫 월요일 기록 대기중';
+                if (ev.latestWeek > 0) {
+                    const d = ev.latestDiffFromPrev;
+                    const dStr = d < 0 ? `${d}kg` : (d > 0 ? `+${d}kg` : '0.0kg');
+                    prevWeekText = `${ev.latestWeek}주차 공유 (${dStr})`;
+                }
+
+                const remText = ev.remainingToGoal <= 0
+                    ? '🎉 목표 달성!'
+                    : `목표까지 -${ev.remainingToGoal}kg`;
+
+                const sparklineHTML = buildMiniSparklineSVG(slot, ev, style.stroke);
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                        <!-- 상단: 순위, 아바타, 이름, 상태 뱃지, 누적 벌금 -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-6 flex justify-center shrink-0">${rankDisplay}</div>
+                                <div class="w-10 h-10 rounded-2xl ${style.bg} flex items-center justify-center text-lg shrink-0">
+                                    ${style.emoji}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-sm font-extrabold text-slate-900">${slot.name}</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${ev.currentBadge.style}">
+                                            ${ev.currentBadge.text}
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">${prevWeekText}</p>
+                                </div>
+                            </div>
+
+                            <div class="text-right shrink-0">
+                                <span class="block text-[10px] font-semibold text-slate-400">누적 벌금</span>
+                                <span class="text-sm font-extrabold ${ev.totalFine > 0 ? 'text-rose-600' : 'text-slate-700'}">
+                                    ${ev.totalFine.toLocaleString()}원
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 중단: 3단 체중 현황 (시작 / 현재 / 최종목표) -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center">
+                            <div>
+                                <span class="block text-[10px] font-semibold text-slate-400">시작 (12/1)</span>
+                                <span class="text-xs font-extrabold text-slate-700 mt-0.5 block">${slot.startWeight.toFixed(1)}kg</span>
+                            </div>
+                            <div class="border-x border-slate-200/80 px-1">
+                                <span class="block text-[10px] font-bold text-slate-500">현재 몸무게</span>
+                                <span class="text-sm font-extrabold text-slate-900 mt-0.5 block">${ev.latestWeight.toFixed(1)}kg</span>
+                                <span class="text-[10px] font-extrabold ${totalDiffColor} block">(${totalDiffText})</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-semibold text-emerald-600">최종 목표</span>
+                                <span class="text-xs font-extrabold text-emerald-700 mt-0.5 block">${slot.targetWeight.toFixed(1)}kg</span>
+                                <span class="text-[10px] font-medium text-slate-400 block">${remText}</span>
+                            </div>
+                        </div>
+
+                        <!-- 미니 추이 그래프 -->
+                        ${sparklineHTML}
+
+                        <!-- 하단: 목표 달성률 프로그레스 바 + 빠른 입력 버튼 -->
+                        <div class="flex items-center gap-3">
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+                                    <span class="text-slate-500">목표 달성률</span>
+                                    <span class="text-emerald-600 font-extrabold">${ev.progressPercent}%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full progress-fill" style="width: ${ev.clampedPercent}%"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openSlotToRegister(${slot.slotId})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold shrink-0 transition">
+                                ✍️ 입력·수정
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2) 한눈에 비교 테이블 렌더링
+            const tbody = document.getElementById('status-summary-tbody');
+            tbody.innerHTML = evaluatedList.map(item => {
+                const { slot, style, eval: ev } = item;
+                if (!ev.registered) {
+                    return `
+                        <tr class="bg-slate-50/40">
+                            <td class="py-2.5 pl-3 pr-1 text-slate-400 font-bold">슬롯 ${slot.slotId} (미등록)</td>
+                            <td colspan="4" class="py-2.5 pr-3 text-right">
+                                <button type="button" onclick="openSlotToRegister(${slot.slotId})" class="text-[11px] font-extrabold text-emerald-600 underline">+ 내 정보 등록</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                const diffVal = +(ev.latestWeight - slot.startWeight).toFixed(1);
+                const diffStr = diffVal < 0 ? `${diffVal}` : (diffVal > 0 ? `+${diffVal}` : '0.0');
+                const diffColor = diffVal < 0 ? 'text-emerald-600' : (diffVal > 0 ? 'text-rose-600' : 'text-slate-400');
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 pl-3 pr-1 font-extrabold text-slate-800">
+                            <span>${style.emoji} ${slot.name}</span>
+                        </td>
+                        <td class="py-3 px-1.5 text-right text-slate-500 font-medium">${slot.startWeight.toFixed(1)}</td>
+                        <td class="py-3 px-1.5 text-right">
+                            <span class="font-extrabold text-slate-900">${ev.latestWeight.toFixed(1)}</span>
+                            <span class="block text-[10px] font-bold ${diffColor}">(${diffStr})</span>
+                        </td>
+                        <td class="py-3 px-1.5 text-right">
+                            <span class="font-bold text-emerald-700">${slot.targetWeight.toFixed(1)}</span>
+                            <span class="block text-[10px] text-slate-400">${ev.progressPercent}%</span>
+                        </td>
+                        <td class="py-3 pl-1.5 pr-3 text-right font-extrabold ${ev.totalFine > 0 ? 'text-rose-600' : 'text-slate-600'}">
+                            ${ev.totalFine.toLocaleString()}원
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 6. [TAB 2] 각자 슬롯 등록/수정 및 주간 몸무게 입력
+         * ============================================================================
+         */
+        function initWeekSelectOptions() {
+            const select = document.getElementById('input-week-select');
+            select.innerHTML = WEEKS_SCHEDULE.map(w => {
+                const ruleBadge = w.monthRule === 'DEC' ? '[12월 특별룰]' : '[1~2월 정규룰]';
+                return `<option value="${w.week}">${w.label} ${ruleBadge}</option>`;
+            }).join('');
+            select.value = uiState.selectedWeek || 1;
+        }
+
+        function renderInputTab() {
+            // 1. 6인 슬롯 선택 그리드
+            const grid = document.getElementById('input-member-grid');
+            grid.innerHTML = sharedSlots.map((slot, idx) => {
+                const isSelected = slot.slotId === uiState.selectedSlotId;
+                const style = AVATAR_STYLES[idx % AVATAR_STYLES.length];
+                const labelText = slot.registered ? slot.name : `슬롯 ${slot.slotId} (빈칸)`;
+
+                return `
+                    <button type="button" onclick="selectSlotInInputTab(${slot.slotId})"
+                        class="py-2.5 px-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 transition truncate ${
+                            isSelected
+                                ? 'bg-slate-900 border-slate-900 text-white shadow-sm'
+                                : (slot.registered
+                                    ? 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'
+                                    : 'bg-white border-dashed border-slate-300 text-slate-400 hover:border-emerald-400')
+                        }">
+                        <span>${slot.registered ? style.emoji : '➕'}</span>
+                        <span class="truncate">${labelText}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. 선택된 슬롯 프로필 폼 채우기
+            const currentSlot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId) || sharedSlots[0];
+            document.getElementById('profile-slot-badge').textContent = `슬롯 ${currentSlot.slotId}`;
+            document.getElementById('edit-member-name').value = currentSlot.name || '';
+            document.getElementById('edit-member-start').value = currentSlot.startWeight !== null ? currentSlot.startWeight : '';
+            document.getElementById('edit-member-target').value = currentSlot.targetWeight !== null ? currentSlot.targetWeight : '';
+
+            // 3. 주간 체중 입력 필드 동기화
+            const select = document.getElementById('input-week-select');
+            select.value = uiState.selectedWeek;
+            onWeekSelectChange();
+        }
+
+        function selectSlotInInputTab(slotId) {
+            uiState.selectedSlotId = slotId;
+            renderInputTab();
+        }
+
+        function onWeekSelectChange() {
+            const weekNum = parseInt(document.getElementById('input-week-select').value, 10);
+            uiState.selectedWeek = weekNum;
+
+            const currentSlot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId) || sharedSlots[0];
+            const existingVal = currentSlot.records ? currentSlot.records[weekNum] : undefined;
+
+            // 비교 기준 체중 탐색
+            let baseWeight = currentSlot.startWeight;
+            let baseLabel = '시작 체중';
+            for (let w = weekNum - 1; w >= 1; w--) {
+                if (currentSlot.records && currentSlot.records[w] !== undefined) {
+                    baseWeight = currentSlot.records[w];
+                    baseLabel = `${w}주차 체중`;
+                    break;
+                }
+            }
+
+            document.getElementById('input-prev-info').textContent = baseWeight !== null
+                ? `${baseLabel}: ${Number(baseWeight).toFixed(1)}kg`
+                : '먼저 위에서 시작 체중을 등록하세요';
+
+            const weightInput = document.getElementById('input-weight-val');
+            if (existingVal !== undefined) {
+                weightInput.value = Number(existingVal).toFixed(1);
+            } else if (baseWeight !== null) {
+                weightInput.value = Number(baseWeight).toFixed(1);
+            } else {
+                weightInput.value = '';
+            }
+
+            updateInputPreview();
+        }
+
+        // 내 이름 / 시작 체중 / 목표 체중 저장
+        async function saveSlotProfile() {
+            const slot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId);
+            if (!slot) return;
+
+            const nameVal = document.getElementById('edit-member-name').value.trim();
+            const startVal = parseFloat(document.getElementById('edit-member-start').value);
+            const targetVal = parseFloat(document.getElementById('edit-member-target').value);
+
+            if (!nameVal) {
+                showToast('⚠️ 이름 또는 닉네임을 입력해주세요.');
+                return;
+            }
+            if (isNaN(startVal) || startVal < 25 || startVal > 250) {
+                showToast('⚠️ 시작 시 몸무게(12/1 기준)를 올바르게 입력해주세요.');
+                return;
+            }
+            if (isNaN(targetVal) || targetVal < 25 || targetVal > 250) {
+                showToast('⚠️ 최종 목표 몸무게(2/28 목표)를 올바르게 입력해주세요.');
+                return;
+            }
+
+            slot.registered = true;
+            slot.name = nameVal;
+            slot.startWeight = +startVal.toFixed(1);
+            slot.targetWeight = +targetVal.toFixed(1);
+            if (!slot.records) slot.records = {};
+
+            renderAll();
+            await pushToFirebase(false);
+            showToast(`✅ ${slot.name}님 정보가 등록되었습니다!`);
+        }
+
+        async function resetSingleSlot() {
+            const slot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId);
+            if (!slot) return;
+
+            slot.registered = false;
+            slot.name = '';
+            slot.startWeight = null;
+            slot.targetWeight = null;
+            slot.records = {};
+
+            renderAll();
+            await pushToFirebase(false);
+            showToast(`🗑️ 슬롯 ${slot.slotId}번이 초기화되었습니다.`);
+        }
+
+        // 실시간 벌금 미리보기 계산
+        function updateInputPreview() {
+            const weekNum = parseInt(document.getElementById('input-week-select').value, 10);
+            const wInfo = WEEKS_SCHEDULE.find(w => w.week === weekNum);
+            const ruleTag = document.getElementById('input-rule-tag');
+
+            if (wInfo.monthRule === 'DEC') {
+                ruleTag.textContent = '🎄 12월 특별룰 (2주 연속 증가 시 5천원)';
+                ruleTag.className = 'text-[10px] font-extrabold px-2 py-1 rounded-lg bg-amber-100 text-amber-800';
+            } else {
+                ruleTag.textContent = '🔥 1~2월 정규룰 (5천 / 1만 / 1.5만)';
+                ruleTag.className = 'text-[10px] font-extrabold px-2 py-1 rounded-lg bg-rose-100 text-rose-700';
+            }
+
+            const slot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId);
+            const inputVal = parseFloat(document.getElementById('input-weight-val').value);
+
+            if (!slot || !slot.registered || slot.startWeight === null) {
+                document.getElementById('preview-diff').textContent = '-';
+                document.getElementById('preview-status').textContent = '먼저 위에서 이름과 시작 몸무게를 저장하세요';
+                document.getElementById('preview-fine').textContent = '0원';
+                return;
+            }
+
+            if (isNaN(inputVal)) {
+                document.getElementById('preview-diff').textContent = '-';
+                document.getElementById('preview-status').textContent = '몸무게를 입력하세요';
+                document.getElementById('preview-fine').textContent = '0원';
+                return;
+            }
+
+            const tempSlot = {
+                ...slot,
+                records: { ...(slot.records || {}), [weekNum]: +inputVal.toFixed(1) }
+            };
+            const sim = evaluateSlotTimeline(tempSlot);
+            const detail = sim.weeklyDetails[weekNum];
+
+            if (detail) {
+                const diffStr = detail.diff > 0
+                    ? `+${detail.diff}kg (증가)`
+                    : (detail.diff < 0 ? `${detail.diff}kg (감량)` : '0.0kg (유지)');
+                const diffEl = document.getElementById('preview-diff');
+                diffEl.textContent = diffStr;
+                diffEl.className = detail.diff > 0 ? 'font-extrabold text-rose-600' : 'font-extrabold text-emerald-600';
+
+                document.getElementById('preview-status').textContent = detail.statusLabel;
+
+                const fineEl = document.getElementById('preview-fine');
+                fineEl.textContent = `${detail.fine.toLocaleString()}원`;
+                fineEl.className = detail.fine > 0 ? 'text-sm font-extrabold text-rose-600' : 'text-sm font-extrabold text-emerald-600';
+            }
+        }
+
+        // 주간 체중 저장 및 실시간 DB 반영
+        async function saveWeeklyWeight() {
+            const slot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId);
+            if (!slot) return;
+
+            if (!slot.registered || slot.startWeight === null) {
+                showToast('⚠️ 먼저 위에서 본인의 이름과 시작 몸무게를 저장해주세요!');
+                return;
+            }
+
+            const weekNum = parseInt(document.getElementById('input-week-select').value, 10);
+            const val = parseFloat(document.getElementById('input-weight-val').value);
+
+            if (isNaN(val) || val < 25 || val > 250) {
+                showToast('⚠️ 25kg ~ 250kg 사이의 올바른 몸무게를 입력하세요.');
+                return;
+            }
+
+            if (!slot.records) slot.records = {};
+            slot.records[weekNum] = +val.toFixed(1);
+
+            renderAll();
+            await pushToFirebase(false);
+
+            const evalRes = evaluateSlotTimeline(slot);
+            const wDetail = evalRes.weeklyDetails[weekNum];
+            const fineMsg = wDetail && wDetail.fine > 0
+                ? ` · 벌금 ${wDetail.fine.toLocaleString()}원 🚨`
+                : ' · 벌금 0원 ✅';
+
+            showToast(`✅ ${slot.name} ${weekNum}주차 ${val.toFixed(1)}kg 저장 완료${fineMsg}`);
+        }
+
+        async function deleteWeeklyWeight() {
+            const slot = sharedSlots.find(s => s.slotId === uiState.selectedSlotId);
+            if (!slot || !slot.records) return;
+
+            const weekNum = parseInt(document.getElementById('input-week-select').value, 10);
+            if (slot.records[weekNum] === undefined) {
+                showToast('삭제할 해당 주차 기록이 없습니다.');
+                return;
+            }
+
+            delete slot.records[weekNum];
+            renderAll();
+            await pushToFirebase(false);
+            showToast(`🗑️ ${slot.name}님의 ${weekNum}주차 기록이 삭제되었습니다.`);
+        }
+
+        /**
+         * ============================================================================
+         * 7. [TAB 3] 13주 전체 주차별 체중 & 벌금 매트릭스 렌더링
+         * ============================================================================
+         */
+        function renderRulesTab() {
+            const thead = document.getElementById('matrix-thead');
+            const tbody = document.getElementById('matrix-tbody');
+
+            thead.innerHTML = `
+                <tr>
+                    <th class="py-2.5 pl-3 pr-2 sticky left-0 bg-slate-100 z-10 border-r border-slate-200">멤버</th>
+                    <th class="py-2.5 px-2 text-right bg-slate-50">시작</th>
+                    ${WEEKS_SCHEDULE.map(w => `
+                        <th class="py-2.5 px-2 text-center ${w.monthRule === 'DEC' ? 'text-amber-700' : 'text-slate-600'}">
+                            ${w.week}주<br><span class="text-[9px] font-normal">${w.date.slice(5)}</span>
+                        </th>
+                    `).join('')}
+                    <th class="py-2.5 px-2.5 text-right bg-rose-50 text-rose-700">누적벌금</th>
+                </tr>
+            `;
+
+            const registeredSlots = sharedSlots.filter(s => s.registered);
+            if (registeredSlots.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="16" class="py-8 text-center text-xs text-slate-400 font-semibold">
+                            아직 등록된 참여자가 없습니다. [주간 기록·등록] 탭에서 각자 등록해주세요!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = sharedSlots.map((slot, idx) => {
+                if (!slot.registered) return '';
+                const style = AVATAR_STYLES[idx % AVATAR_STYLES.length];
+                const evalRes = evaluateSlotTimeline(slot);
+
+                const cells = WEEKS_SCHEDULE.map(w => {
+                    const detail = evalRes.weeklyDetails[w.week];
+                    if (!detail) {
+                        return `<td class="py-2.5 px-2 text-center text-slate-300">-</td>`;
+                    }
+                    const diffColor = detail.diff > 0 ? 'text-rose-600' : (detail.diff < 0 ? 'text-emerald-600' : 'text-slate-500');
+                    const fineBadge = detail.fine > 0
+                        ? `<span class="block text-[9px] font-extrabold bg-rose-100 text-rose-700 rounded px-1 mt-0.5">+${detail.fine / 1000}천</span>`
+                        : '';
+                    return `
+                        <td class="py-2 px-2 text-center ${detail.fine > 0 ? 'bg-rose-50/50' : ''}">
+                            <span class="font-bold text-slate-800 block">${detail.weight.toFixed(1)}</span>
+                            <span class="text-[9px] font-bold ${diffColor} block">${detail.diff > 0 ? '+' + detail.diff : detail.diff}</span>
+                            ${fineBadge}
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td class="py-2.5 pl-3 pr-2 font-extrabold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">
+                            ${style.emoji} ${slot.name}
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-semibold text-slate-500 bg-slate-50/40">${slot.startWeight.toFixed(1)}</td>
+                        ${cells}
+                        <td class="py-2.5 px-2.5 text-right font-extrabold ${evalRes.totalFine > 0 ? 'text-rose-600 bg-rose-50/30' : 'text-slate-600'}">
+                            ${evalRes.totalFine.toLocaleString()}원
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 8. 카카오톡 단체방 현황 복사 & 공동 DB 링크 복사
+         * ============================================================================
+         */
+        function copyKakaoSummary() {
+            const registered = sharedSlots
+                .map((slot, idx) => ({
+                    slot,
+                    style: AVATAR_STYLES[idx % AVATAR_STYLES.length],
+                    eval: evaluateSlotTimeline(slot)
+                }))
+                .filter(item => item.eval.registered)
+                .sort((a, b) => b.eval.progressPercent - a.eval.progressPercent);
+
+            if (registered.length === 0) {
+                showToast('⚠️ 먼저 참여자 정보를 1명 이상 등록해주세요!');
+                return;
+            }
+
+            const maxWeek = Math.max(...registered.map(i => i.eval.latestWeek), 0);
+            const totalFine = registered.reduce((acc, cur) => acc + cur.eval.totalFine, 0);
+            const weekTitle = maxWeek > 0 ? `${maxWeek}주차 기준` : '12/1 시작 기준';
+            const rankEmojis = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣'];
+
+            const lines = [];
+            lines.push(`🔥 [26-27 겨울 다이어트 챌린지]`);
+            lines.push(`📅 26.12.01 ~ 27.02.28 (${weekTitle})`);
+            lines.push(`💰 총 누적 벌금: ${totalFine.toLocaleString()}원 (참여 ${registered.length}/6명)`);
+            lines.push(`------------------------------`);
+
+            registered.forEach((item, idx) => {
+                const { slot, eval: ev } = item;
+                const diffFromStart = +(ev.latestWeight - slot.startWeight).toFixed(1);
+                const diffStr = diffFromStart < 0 ? `${diffFromStart}kg` : (diffFromStart > 0 ? `+${diffFromStart}kg` : '0.0kg');
+
+                let thisWeekStr = '';
+                if (maxWeek > 0 && ev.weeklyDetails[maxWeek]) {
+                    const wf = ev.weeklyDetails[maxWeek].fine;
+                    thisWeekStr = wf > 0 ? ` [이번주 +${wf.toLocaleString()}원🚨]` : ` [이번주 0원✅]`;
+                }
+
+                lines.push(`${rankEmojis[idx]} ${slot.name}: ${slot.startWeight.toFixed(1)} → ${ev.latestWeight.toFixed(1)}kg (${diffStr}) / 목표 ${slot.targetWeight.toFixed(1)}kg (${ev.progressPercent}%)`);
+                lines.push(`   └ 누적벌금: ${ev.totalFine.toLocaleString()}원${thisWeekStr}`);
+            });
+
+            lines.push(`------------------------------`);
+            lines.push(`📌 매주 월요일 공유! (12월 2주연속 5천원 / 1~2월 5천·1만·1.5만)`);
+
+            copyToClipboard(lines.join('\n'), '📋 카톡방 현황 텍스트가 복사되었습니다!');
+        }
+
+        function copyShareLink() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            if (uiState.firebaseUrl) {
+                const shareUrl = `${baseUrl}?db=${encodeURIComponent(uiState.firebaseUrl)}`;
+                copyToClipboard(shareUrl, '🔗 6인 실시간 공동 DB 링크가 복사되었습니다! 카톡방에 공유하세요.');
+            } else {
+                copyToClipboard(baseUrl, '🔗 현재 페이지 주소가 복사되었습니다. (6인 실시간 동기화는 상단 DB 설정 필요)');
+            }
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('⚠️ 복사에 실패했습니다.');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. 모달 제어 (실시간 DB 설정 모달 & 샘플/초기화 확인 모달)
+         * ============================================================================
+         */
+        function openSyncModal() {
+            document.getElementById('firebase-url-input').value = uiState.firebaseUrl || '';
+            const modal = document.getElementById('sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveFirebaseUrl() {
+            const raw = document.getElementById('firebase-url-input').value;
+            const normalized = normalizeFirebaseUrl(raw);
+            if (!normalized || !normalized.includes('firebaseio.com') && !normalized.includes('firebasedatabase.app')) {
+                showToast('⚠️ 올바른 Firebase Realtime Database URL을 입력해주세요.');
+                return;
+            }
+
+            uiState.firebaseUrl = normalized;
+            localStorage.setItem(LOCAL_DB_URL_KEY, normalized);
+
+            // URL 히스토리에도 반영하여 북마크/공유 편리하게 유지
+            const newUrl = `${window.location.pathname}?db=${encodeURIComponent(normalized)}`;
+            window.history.replaceState({}, '', newUrl);
+
+            const ok = await fetchFromFirebase(false);
+            if (ok) {
+                startSyncPolling();
+                closeSyncModal();
+            }
+        }
+
+        function disconnectFirebaseUrl() {
+            uiState.firebaseUrl = '';
+            uiState.syncConnected = false;
+            localStorage.removeItem(LOCAL_DB_URL_KEY);
+            if (syncPollInterval) clearInterval(syncPollInterval);
+            window.history.replaceState({}, '', window.location.pathname);
+            updateSyncBadgeUI();
+            closeSyncModal();
+            showToast('로컬 전용 모드로 전환되었습니다.');
+        }
+
+        async function manualSyncRefresh() {
+            if (uiState.firebaseUrl) {
+                await fetchFromFirebase(false);
+            } else {
+                renderAll();
+                showToast('🔄 화면이 최신 상태로 새로고침되었습니다.');
+            }
+        }
+
+        let pendingConfirmAction = null;
+        function openConfirmModal(type) {
+            pendingConfirmAction = type;
+            const titleEl = document.getElementById('modal-title');
+            const descEl = document.getElementById('modal-desc');
+            const btnEl = document.getElementById('modal-confirm-btn');
+
+            if (type === 'sample') {
+                titleEl.textContent = '🧪 샘플 데이터 채우기';
+                descEl.textContent = '4명의 샘플 기록과 2개의 빈 슬롯(+ 내 정보 등록하기) 예시 데이터로 채우시겠습니까?';
+                btnEl.className = 'py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition';
+            } else {
+                titleEl.textContent = '🗑️ 전체 슬롯 비우기';
+                descEl.textContent = '6개 슬롯을 모두 빈 슬롯으로 초기화하여 6명 각자가 처음부터 등록할 수 있게 하시겠습니까?';
+                btnEl.className = 'py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition';
+            }
+
+            btnEl.onclick = async () => {
+                if (pendingConfirmAction === 'sample') {
+                    sharedSlots = createSampleSlots();
+                    showToast('🧪 샘플 데이터가 적용되었습니다.');
+                } else {
+                    sharedSlots = createEmptySlots();
+                    showToast('🗑️ 6개 슬롯이 모두 비워졌습니다.');
+                }
+                renderAll();
+                await pushToFirebase(true);
+                closeConfirmModal();
+                switchTab('status');
+            };
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
