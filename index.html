@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다이어트 챌린지 트래커 (26.12.01 ~ 27.02.28)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --ink: #161c2d;
+      --muted: #647087;
+      --line: #e2e7f0;
+      --brand: #2563eb;
+      --brand-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --shadow: 0 4px 14px rgba(22, 28, 45, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      padding-bottom: 76px;
+    }
+
+    body.locked .wrap,
+    body.locked .sticky-bar {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    header.top {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 65%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top h1 {
+      margin: 0 0 2px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .top .sub {
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fde047;
+    }
+    .dot.live { background: #4ade80; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button.success { background: var(--ok); color: #fff; border-color: var(--ok); }
+    button.warning { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.danger { background: var(--bad-soft); color: var(--bad); border-color: #fecaca; }
+    button.small { padding: 5px 8px; font-size: 0.74rem; border-radius: 7px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.12rem; font-weight: 800; margin-top: 2px; }
+
+    .rules-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-top: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    .rules-box summary {
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .rules-pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 14px 0 8px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .mobile-summary {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 760px) {
+      .mobile-summary { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
+
+    .sum-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .sum-item.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .sum-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rank-pill {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-pill.top1 { background: #fef08a; color: #854d0e; }
+    .rank-pill.top2 { background: #e2e8f0; color: #334155; }
+    .rank-pill.top3 { background: #fed7aa; color: #9a3412; }
+
+    .sum-name-wrap { min-width: 0; }
+    .sum-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sum-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sum-right {
+      text-align: right;
+      flex-shrink: 0;
+      font-size: 0.74rem;
+    }
+
+    .sum-now {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+    .badge.neutral { background: #f1f5f9; color: #475569; }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+
+    .member-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-card.selected {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14), var(--shadow);
+    }
+
+    .m-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .m-name { margin: 0; font-size: 0.96rem; font-weight: 800; }
+    .m-meta { font-size: 0.73rem; color: var(--muted); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px;
+      text-align: center;
+    }
+
+    .stats-row .s-lbl { font-size: 0.67rem; color: var(--muted); }
+    .stats-row .s-val { font-size: 0.88rem; font-weight: 800; margin-top: 1px; }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--ok));
+    }
+
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    @media (min-width: 520px) {
+      .weeks-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .week-cell {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 4px 5px;
+      background: #fff;
+      font-size: 0.69rem;
+    }
+
+    .week-cell.fine-cell {
+      border-color: #fecaca;
+      background: #fffafa;
+    }
+
+    .week-cell.past-locked {
+      background: #f8fafc;
+      opacity: 0.82;
+    }
+
+    .week-cell .w-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .week-cell input {
+      width: 100%;
+      padding: 3px 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .week-cell input:disabled {
+      background: #eef2f6;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .week-cell .w-fine {
+      margin-top: 2px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-align: right;
+      min-height: 12px;
+    }
+
+    .m-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .lock-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 150;
+    }
+
+    body.locked .lock-backdrop { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .pin-input {
+      letter-spacing: 0.35em;
+      text-align: center;
+      font-size: 1.2rem !important;
+      font-weight: 800;
+    }
+    .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+    }
+
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      padding: 8px 12px;
+      z-index: 50;
+    }
+
+    .sticky-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <!-- 비공개 잠금 화면 (숫자 4자리 인증 후 자동 로그인 유지) -->
+  <div class="lock-backdrop" id="lockScreen">
+    <div class="modal">
+      <h3>🔒 비공개 챌린지 입장</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+        비공개 운영 중입니다. 멤버 <strong>숫자 4자리 비밀번호</strong>를 입력하면 자동 로그인됩니다.
+      </p>
+      <form id="unlockForm" onsubmit="submitUnlockPin(event)">
+        <div class="field">
+          <label for="unlockPinInput">비밀번호 (숫자 4자리)</label>
+          <input
+            type="password"
+            id="unlockPinInput"
+            class="pin-input"
+            inputmode="numeric"
+            pattern="\d{4}"
+            maxlength="4"
+            required
+            placeholder="0000"
+            autocomplete="current-password"
+          />
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="primary">입장 및 자동 로그인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>🔥 다이어트 챌린지 (5인 시작 · 무제한 Join)</h1>
+        <div class="sub" id="kstClockSub">26.12.01 ~ 27.02.28 · 매주 월요일 인증 · KST 기준</div>
+      </div>
+      <div class="top-actions">
+        <span class="sync-pill" id="syncPill">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">연결 확인 중</span>
+        </span>
+        <button class="warning" id="privacyBtn" onclick="openPrivacyModal()">🔓 오픈 모드</button>
+        <button id="pastEditBtn" onclick="togglePastEditMode()">🔒 과거수정(admin)</button>
+        <button onclick="openAdminModal()">⚙️ 참가자 관리</button>
+        <button class="success" onclick="openJoinModal()">+ Join</button>
+        <button onclick="openSyncModal()">DB 설정</button>
+        <button class="primary" onclick="copyKakaoSummary()">📋 카톡 복사</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <details class="rules-box" open>
+      <summary>📌 《 다이어트 챌린지 운영안 》 보기/접기</summary>
+      <pre class="rules-pre">《 다이어트 챌린지 운영안 》
+# 기간 : 26.12.01 ~ 27.02.28 (13주)
+# 체중 인증일 : 매주 월요일(시간 무관)
+# 발전기금을 내 주실 분
+ 1. 월요일 체중 미인증 : 5천원
+ 2. (1월,2월 ) 전주와 비교시
+      • 이하 : 동일 0원
+      • 초과 : 1주 5천원
+                   2주 연속 1만원
+                   3주+ 연속 1.5만원
+3. (12월) 전주 초과 2주 연속 시 5천원
+     -. 12월은 워밍업 기간임
+4. 최종 목표 미달성 : 10만원
+5. 발전기금 납부처 : 이경연</pre>
+    </details>
+
+    <div class="section-head">
+      <h2>📊 전체 참여자 현황 요약 (휴대폰 한눈에 보기)</h2>
+      <span style="font-size:0.72rem; color:var(--muted);">탭하면 아래 카드로 이동</span>
+    </div>
+    <div class="mobile-summary" id="mobileSummary"></div>
+
+    <div class="section-head">
+      <h2>👥 참여자별 주차 기록 입력</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="small success" onclick="openJoinModal()">+ 챌린지 Join하기</button>
+        <button class="small" onclick="openAdminModal()">⚙️ 참가자 관리(admin)</button>
+      </div>
+    </div>
+    <div class="members-grid" id="membersGrid"></div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div id="stickyStatus" style="font-size:0.78rem; font-weight:800;">로딩 중...</div>
+      <div style="display:flex; gap:6px;">
+        <button class="small success" onclick="openJoinModal()">+ Join</button>
+        <button class="small primary" onclick="copyKakaoSummary()">📋 카톡 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 참가자 관리 모달 (ID/비번: admin / admin) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3>⚙️ 참가자 관리 (실수 삭제 방지)</h3>
+      <div id="adminAuthBox">
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+          참가자 삭제 및 초기 리셋은 관리자 인증이 필요합니다. (ID: <strong>admin</strong> / 비번: <strong>admin</strong>)
+        </p>
+        <form onsubmit="submitAdminAuth(event)">
+          <div class="field">
+            <label for="adminIdInput">관리자 ID</label>
+            <input type="text" id="adminIdInput" required placeholder="admin" />
+          </div>
+          <div class="field">
+            <label for="adminPwInput">관리자 비밀번호</label>
+            <input type="password" id="adminPwInput" required placeholder="admin" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" onclick="closeModal('adminModal')">닫기</button>
+            <button type="submit" class="primary">관리자 로그인</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="adminPanelBox" style="display:none;">
+        <p style="font-size:0.78rem; color:var(--ok); font-weight:700; margin-top:0;">
+          관리자(admin) 인증됨 · 참가자 삭제 및 초기화를 진행할 수 있습니다.
+        </p>
+        <div id="adminMemberList"></div>
+        <div class="modal-footer">
+          <button type="button" class="danger" onclick="resetDemoData()">초기 5인 리셋</button>
+          <button type="button" onclick="closeModal('adminModal')">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관리자 비밀번호 입력 모달 (과거 주차 수정용) -->
+  <div class="modal-backdrop" id="adminPwModal">
+    <div class="modal">
+      <h3>🔐 과거 주차 수정 인증</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+        한국 날짜(KST) 기준으로 날짜가 지난 과거 몸무게 기록을 수정하려면 비밀번호(<strong>admin</strong>)를 입력하세요.
+      </p>
+      <form onsubmit="submitPastEditPw(event)">
+        <div class="field">
+          <label for="pastEditPwInput">비밀번호</label>
+          <input type="password" id="pastEditPwInput" required placeholder="admin" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('adminPwModal')">취소</button>
+          <button type="submit" class="primary">잠금 해제</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 비공개 전환 / 비밀번호 설정 모달 -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal">
+      <h3>🔐 공개 / 비공개(4자리 비번) 설정</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+        모집 완료 후 <strong>숫자 4자리 비밀번호</strong>를 저장하면 비공개 모드로 전환됩니다. 인증된 기기는 자동 로그인됩니다.
+      </p>
+      <form id="privacyForm" onsubmit="savePrivacyPin(event)">
+        <div class="field">
+          <label for="newPinInput">비공개 비밀번호 (숫자 4자리)</label>
+          <input
+            type="text"
+            id="newPinInput"
+            class="pin-input"
+            inputmode="numeric"
+            pattern="\d{4}"
+            maxlength="4"
+            required
+            placeholder="예: 1234"
+          />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="danger" onclick="disablePrivacyMode()">비공개 해제(오픈)</button>
+          <button type="button" onclick="closeModal('privacyModal')">닫기</button>
+          <button type="submit" class="primary">비공개 적용</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join / Edit Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal">
+      <h3 id="joinModalTitle">챌린지 Join하기</h3>
+      <form id="joinForm" onsubmit="submitJoinForm(event)">
+        <input type="hidden" id="editMemberId" />
+        <div class="field">
+          <label for="mName">이름 (닉네임)</label>
+          <input type="text" id="mName" required placeholder="예: 홍길동" />
+        </div>
+        <div class="field">
+          <label for="mStart">시작 몸무게 (26.12.01 기준, kg)</label>
+          <input type="number" step="0.1" min="20" max="300" id="mStart" required placeholder="예: 78.0" />
+        </div>
+        <div class="field">
+          <label for="mGoal">최종 목표 몸무게 (27.02.28 기준, kg)</label>
+          <input type="number" step="0.1" min="20" max="300" id="mGoal" required placeholder="예: 72.0" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeModal('joinModal')">취소</button>
+          <button type="submit" class="primary" id="joinSubmitBtn">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DB Modal -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <h3>🔗 실시간 DB 연결 설정</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+        Firebase Realtime Database 주소(<code>https://...firebasedatabase.app</code>)를 입력하면 전원이 같은 데이터를 실시간으로 주고받습니다.
+      </p>
+      <div class="field">
+        <label for="dbUrlInput">Firebase Realtime Database URL</label>
+        <input type="url" id="dbUrlInput" placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app" />
+      </div>
+      <div class="field">
+        <label for="shareLinkInput">단톡방 공유 링크</label>
+        <input type="text" id="shareLinkInput" readonly onclick="this.select()" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="danger" onclick="disconnectDb()">연결 해제</button>
+        <button type="button" onclick="closeModal('syncModal')">닫기</button>
+        <button type="button" class="primary" onclick="saveDbUrl()">저장 및 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DB_URL = "https://diet-challenge-2026-winter-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ADMIN_ID = "admin";
+    const ADMIN_PW = "admin";
+
+    // 인증일(YYYY-MM-DD, KST 기준)이 지나면 과거 주차로 취급
+    const WEEKS = [
+      { id: "w1",  label: "1주",  date: "12/07", dueKst: "2026-12-07", month: 12 },
+      { id: "w2",  label: "2주",  date: "12/14", dueKst: "2026-12-14", month: 12 },
+      { id: "w3",  label: "3주",  date: "12/21", dueKst: "2026-12-21", month: 12 },
+      { id: "w4",  label: "4주",  date: "12/28", dueKst: "2026-12-28", month: 12 },
+      { id: "w5",  label: "5주",  date: "01/04", dueKst: "2027-01-04", month: 1  },
+      { id: "w6",  label: "6주",  date: "01/11", dueKst: "2027-01-11", month: 1  },
+      { id: "w7",  label: "7주",  date: "01/18", dueKst: "2027-01-18", month: 1  },
+      { id: "w8",  label: "8주",  date: "01/25", dueKst: "2027-01-25", month: 1  },
+      { id: "w9",  label: "9주",  date: "02/01", dueKst: "2027-02-01", month: 2  },
+      { id: "w10", label: "10주", date: "02/08", dueKst: "2027-02-08", month: 2  },
+      { id: "w11", label: "11주", date: "02/15", dueKst: "2027-02-15", month: 2  },
+      { id: "w12", label: "12주", date: "02/22", dueKst: "2027-02-22", month: 2  },
+      { id: "w13", label: "13주", date: "02/28", dueKst: "2027-02-28", month: 2  }
+    ];
+
+    const INITIAL_5_MEMBERS = [
+      { id: "m1", name: "멤버 1", startWeight: 78.0, goalWeight: 72.0, weights: {} },
+      { id: "m2", name: "멤버 2", startWeight: 84.5, goalWeight: 77.0, weights: {} },
+      { id: "m3", name: "멤버 3", startWeight: 66.0, goalWeight: 61.5, weights: {} },
+      { id: "m4", name: "멤버 4", startWeight: 73.2, goalWeight: 68.0, weights: {} },
+      { id: "m5", name: "멤버 5", startWeight: 91.0, goalWeight: 83.0, weights: {} }
+    ];
+
+    const STORAGE_KEY = "diet_challenge_2612_2702_v3";
+    const DB_KEY = "diet_challenge_firebase_url_v3";
+    const AUTO_LOGIN_KEY = "diet_challenge_autologin_pin_v1";
+
+    let state = {
+      members: [],
+      selectedId: null,
+      privatePin: ""
+    };
+    let dbUrl = "";
+    let pollTimer = null;
+    let isAdminVerified = false;
+    let pastEditUnlocked = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    // 한국 표준시(KST, UTC+9) 오늘 날짜 문자열 YYYY-MM-DD 반환
+    function getKstTodayStr() {
+      const now = new Date();
+      const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+      return kst.toISOString().slice(0, 10);
+    }
+
+    function isPastWeekKst(week) {
+      return getKstTodayStr() > week.dueKst;
+    }
+
+    function updatePastEditButton() {
+      const btn = document.getElementById("pastEditBtn");
+      if (!btn) return;
+      if (pastEditUnlocked) {
+        btn.textContent = "🔓 과거수정 해제";
+        btn.className = "success";
+      } else {
+        btn.textContent = "🔒 과거수정(admin)";
+        btn.className = "";
+      }
+    }
+
+    function togglePastEditMode() {
+      if (pastEditUnlocked) {
+        pastEditUnlocked = false;
+        updatePastEditButton();
+        renderAll();
+        showToast("과거 주차 수정이 다시 잠겼습니다.");
+        return;
+      }
+      document.getElementById("pastEditPwInput").value = "";
+      document.getElementById("adminPwModal").classList.add("open");
+      setTimeout(() => document.getElementById("pastEditPwInput").focus(), 50);
+    }
+
+    function submitPastEditPw(e) {
+      e.preventDefault();
+      const pw = document.getElementById("pastEditPwInput").value;
+      if (pw === ADMIN_PW) {
+        pastEditUnlocked = true;
+        closeModal("adminPwModal");
+        updatePastEditButton();
+        renderAll();
+        showToast("과거 주차 수정 잠금이 해제되었습니다.");
+      } else {
+        showToast("비밀번호가 일치하지 않습니다.");
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+      if (isAdminVerified) {
+        document.getElementById("adminAuthBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+        renderAdminMemberList();
+      } else {
+        document.getElementById("adminAuthBox").style.display = "block";
+        document.getElementById("adminPanelBox").style.display = "none";
+        document.getElementById("adminIdInput").value = "";
+        document.getElementById("adminPwInput").value = "";
+        setTimeout(() => document.getElementById("adminIdInput").focus(), 50);
+      }
+    }
+
+    function submitAdminAuth(e) {
+      e.preventDefault();
+      const idVal = document.getElementById("adminIdInput").value.trim();
+      const pwVal = document.getElementById("adminPwInput").value;
+      if (idVal === ADMIN_ID && pwVal === ADMIN_PW) {
+        isAdminVerified = true;
+        document.getElementById("adminAuthBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+        renderAdminMemberList();
+        showToast("관리자 인증 완료");
+      } else {
+        showToast("관리자 ID 또는 비밀번호가 올바르지 않습니다.");
+      }
+    }
+
+    function renderAdminMemberList() {
+      const box = document.getElementById("adminMemberList");
+      if (!box) return;
+      if (state.members.length === 0) {
+        box.innerHTML = `<div class="admin-row">등록된 참가자가 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = state.members.map(m => `
+        <div class="admin-row">
+          <div>
+            <strong>${escapeHtml(m.name)}</strong>
+            <span style="font-size:0.74rem; color:var(--muted);"> (시작 ${Number(m.startWeight).toFixed(1)}kg / 목표 ${Number(m.goalWeight).toFixed(1)}kg)</span>
+          </div>
+          <button type="button" class="small danger" onclick="removeMember('${m.id}')">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    function applyLockState() {
+      const pin = String(state.privatePin || "").trim();
+      const btn = document.getElementById("privacyBtn");
+      if (!/^\d{4}$/.test(pin)) {
+        document.body.classList.remove("locked");
+        if (btn) {
+          btn.textContent = "🔓 오픈 모드";
+          btn.className = "warning";
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.textContent = "🔒 비공개 중";
+        btn.className = "primary";
+      }
+
+      const savedAutoPin = localStorage.getItem(AUTO_LOGIN_KEY) || "";
+      if (savedAutoPin === pin) {
+        document.body.classList.remove("locked");
+      } else {
+        document.body.classList.add("locked");
+        const input = document.getElementById("unlockPinInput");
+        if (input) {
+          input.value = "";
+          setTimeout(() => input.focus(), 50);
+        }
+      }
+    }
+
+    function submitUnlockPin(e) {
+      e.preventDefault();
+      const entered = String(document.getElementById("unlockPinInput").value || "").trim();
+      const targetPin = String(state.privatePin || "").trim();
+      if (entered === targetPin) {
+        localStorage.setItem(AUTO_LOGIN_KEY, entered);
+        applyLockState();
+        showToast("인증 완료 · 자동 로그인 설정됨");
+      } else {
+        showToast("비밀번호 4자리가 일치하지 않습니다.");
+        document.getElementById("unlockPinInput").value = "";
+        document.getElementById("unlockPinInput").focus();
+      }
+    }
+
+    function openPrivacyModal() {
+      document.getElementById("newPinInput").value = state.privatePin || "";
+      document.getElementById("privacyModal").classList.add("open");
+      document.getElementById("newPinInput").focus();
+    }
+
+    async function savePrivacyPin(e) {
+      e.preventDefault();
+      const pin = String(document.getElementById("newPinInput").value || "").trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast("숫자 4자리를 입력해 주세요.");
+        return;
+      }
+      state.privatePin = pin;
+      localStorage.setItem(AUTO_LOGIN_KEY, pin);
+      closeModal("privacyModal");
+      applyLockState();
+      await saveAndSync();
+      showToast("비공개 모드(4자리 비번) 적용됨");
+    }
+
+    async function disablePrivacyMode() {
+      state.privatePin = "";
+      localStorage.removeItem(AUTO_LOGIN_KEY);
+      closeModal("privacyModal");
+      applyLockState();
+      await saveAndSync();
+      showToast("오픈 모드로 전환되었습니다.");
+    }
+
+    function loadInitialState() {
+      const params = new URLSearchParams(window.location.search);
+      const urlDb = (params.get("db") || "").trim().replace(/\/+$/, "");
+      const savedDb = (localStorage.getItem(DB_KEY) || "").trim().replace(/\/+$/, "");
+      const fixedDb = (DEFAULT_DB_URL || "").trim().replace(/\/+$/, "");
+
+      dbUrl = urlDb || savedDb || fixedDb || "";
+      if (dbUrl) localStorage.setItem(DB_KEY, dbUrl);
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.members)) {
+            state = {
+              members: parsed.members,
+              selectedId: parsed.selectedId || (parsed.members[0] ? parsed.members[0].id : null),
+              privatePin: parsed.privatePin || ""
+            };
+            applyLockState();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      state = {
+        members: structuredClone(INITIAL_5_MEMBERS),
+        selectedId: INITIAL_5_MEMBERS[0].id,
+        privatePin: ""
+      };
+      saveLocalOnly();
+      applyLockState();
+    }
+
+    function saveLocalOnly() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function pushToDbIfEnabled() {
+      if (!dbUrl) return;
+      try {
+        await fetch(`${dbUrl}/diet_challenge_state.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {
+        console.warn("DB push error:", e);
+      }
+    }
+
+    async function pullFromDbIfEnabled(silent = true) {
+      if (!dbUrl) return;
+      try {
+        const res = await fetch(`${dbUrl}/diet_challenge_state.json?t=${Date.now()}`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.members)) {
+          const membersChanged = JSON.stringify(state.members) !== JSON.stringify(remote.members);
+          const pinChanged = (state.privatePin || "") !== (remote.privatePin || "");
+          if (membersChanged || pinChanged) {
+            state.members = remote.members;
+            state.privatePin = remote.privatePin || "";
+            if (!state.members.some(m => m.id === state.selectedId)) {
+              state.selectedId = state.members[0] ? state.members[0].id : null;
+            }
+            saveLocalOnly();
+            applyLockState();
+            renderAll();
+            if (!silent) showToast("최신 기록을 불러왔습니다.");
+          }
+        }
+      } catch (e) {
+        console.warn("DB pull error:", e);
+      }
+    }
+
+    async function saveAndSync() {
+      saveLocalOnly();
+      renderAll();
+      if (isAdminVerified) renderAdminMemberList();
+      await pushToDbIfEnabled();
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      updateSyncBadge();
+      if (dbUrl) {
+        pullFromDbIfEnabled(true);
+        pollTimer = setInterval(() => pullFromDbIfEnabled(true), 8000);
+      }
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      if (dbUrl) {
+        dot.classList.add("live");
+        text.textContent = "실시간 DB 연동 중";
+      } else {
+        dot.classList.remove("live");
+        text.textContent = "로컬 저장 모드";
+      }
+    }
+
+    function calcMemberMetrics(member) {
+      const start = Number(member.startWeight) || 0;
+      const goal = Number(member.goalWeight) || start;
+      const todayKst = getKstTodayStr();
+      let prevWeight = start;
+      let consecExcessJanFeb = 0;
+      let consecExcessDec = 0;
+      let totalFund = 0;
+      let currentWeight = start;
+      const weekFunds = {};
+
+      for (const w of WEEKS) {
+        const rawVal = member.weights && member.weights[w.id];
+        const hasVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+        const numVal = hasVal ? Number(rawVal) : NaN;
+        const validWeight = hasVal && !Number.isNaN(numVal) && numVal > 0;
+
+        // 인증일이 이미 지난 주차인데 기록이 없으면 미인증 발전기금 5,000원 반영
+        if (!validWeight) {
+          if (todayKst > w.dueKst) {
+            weekFunds[w.id] = 5000;
+            totalFund += 5000;
+          } else {
+            weekFunds[w.id] = 0;
+          }
+          continue;
+        }
+
+        currentWeight = numVal;
+        const isExcess = numVal > prevWeight + 1e-9;
+
+        if (w.month === 12) {
+          if (isExcess) {
+            consecExcessDec += 1;
+            if (consecExcessDec >= 2) {
+              weekFunds[w.id] = 5000;
+              totalFund += 5000;
+            } else {
+              weekFunds[w.id] = 0;
+            }
+          } else {
+            consecExcessDec = 0;
+            weekFunds[w.id] = 0;
+          }
+        } else {
+          if (isExcess) {
+            consecExcessJanFeb += 1;
+            const fund = consecExcessJanFeb === 1 ? 5000 : (consecExcessJanFeb === 2 ? 10000 : 15000);
+            weekFunds[w.id] = fund;
+            totalFund += fund;
+          } else {
+            consecExcessJanFeb = 0;
+            weekFunds[w.id] = 0;
+          }
+        }
+
+        prevWeight = numVal;
+      }
+
+      const deltaFromStart = currentWeight - start;
+      const lostKg = start - currentWeight;
+      const targetLoss = start - goal;
+      let achievementPct = 0;
+      if (targetLoss > 0.05) {
+        achievementPct = Math.max(0, Math.min(100, (lostKg / targetLoss) * 100));
+      } else if (targetLoss <= 0.05 && currentWeight <= goal) {
+        achievementPct = 100;
+      }
+
+      return { start, goal, currentWeight, deltaFromStart, lostKg, achievementPct, totalFund, weekFunds };
+    }
+
+    function formatKg(val, signed = false) {
+      const num = Number(val) || 0;
+      const fixed = num.toFixed(1);
+      if (signed && num > 0) return `+${fixed}kg`;
+      return `${fixed}kg`;
+    }
+
+    function formatWon(amount) {
+      return `${Number(amount || 0).toLocaleString("ko-KR")}원`;
+    }
+
+    function renderKpis(enrichedList) {
+      const count = enrichedList.length;
+      const totalLost = enrichedList.reduce((acc, m) => acc + m.metrics.lostKg, 0);
+      const avgAch = count > 0 ? enrichedList.reduce((acc, m) => acc + m.metrics.achievementPct, 0) / count : 0;
+      const totalFunds = enrichedList.reduce((acc, m) => acc + m.metrics.totalFund, 0);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi">
+          <div class="label">참여 인원</div>
+          <div class="val">${count}명</div>
+        </div>
+        <div class="kpi">
+          <div class="label">전체 감량</div>
+          <div class="val" style="color:${totalLost >= 0 ? "var(--ok)" : "var(--bad)"};">${formatKg(totalLost, true)}</div>
+        </div>
+        <div class="kpi">
+          <div class="label">평균 달성률</div>
+          <div class="val">${avgAch.toFixed(0)}%</div>
+        </div>
+        <div class="kpi">
+          <div class="label">누적 발전기금</div>
+          <div class="val" style="color:${totalFunds > 0 ? "var(--bad)" : "var(--ink)"};">${formatWon(totalFunds)}</div>
+        </div>
+      `;
+    }
+
+    function renderMobileSummary(rankedList) {
+      const box = document.getElementById("mobileSummary");
+      if (rankedList.length === 0) {
+        box.innerHTML = `<div class="sum-item">참여자가 없습니다. '+ Join' 버튼으로 추가해 주세요.</div>`;
+        return;
+      }
+
+      box.innerHTML = rankedList.map((m, idx) => {
+        const met = m.metrics;
+        const isSelected = m.id === state.selectedId;
+        const rankCls = idx === 0 ? "top1" : (idx === 1 ? "top2" : (idx === 2 ? "top3" : ""));
+        const deltaColor = met.deltaFromStart <= 0 ? "var(--ok)" : "var(--bad)";
+
+        return `
+          <div class="sum-item ${isSelected ? "selected" : ""}" onclick="focusMemberCard('${m.id}')">
+            <div class="sum-left">
+              <span class="rank-pill ${rankCls}">${idx + 1}</span>
+              <div class="sum-name-wrap">
+                <div class="sum-name">${escapeHtml(m.name)} <span class="badge neutral">${met.achievementPct.toFixed(0)}%</span></div>
+                <div class="sum-sub">시작 ${met.start.toFixed(1)} → 목표 ${met.goal.toFixed(1)} · <span style="color:${deltaColor}; font-weight:700;">${formatKg(met.deltaFromStart, true)}</span></div>
+              </div>
+            </div>
+            <div class="sum-right">
+              <div class="sum-now">${met.currentWeight.toFixed(1)}kg</div>
+              <div style="color:${met.totalFund > 0 ? "var(--bad)" : "var(--muted)"}; font-weight:700;">발전기금 ${formatWon(met.totalFund)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMemberCards(enrichedList) {
+      const grid = document.getElementById("membersGrid");
+      if (enrichedList.length === 0) {
+        grid.innerHTML = `<div class="member-card">등록된 참여자가 없습니다. <strong>+ 챌린지 Join하기</strong>를 눌러 추가하세요.</div>`;
+        return;
+      }
+
+      grid.innerHTML = enrichedList.map(m => {
+        const met = m.metrics;
+        const isSelected = m.id === state.selectedId;
+        const deltaColor = met.deltaFromStart <= 0 ? "var(--ok)" : "var(--bad)";
+
+        const weeksHtml = WEEKS.map(w => {
+          const val = (m.weights && m.weights[w.id] !== undefined && m.weights[w.id] !== null) ? m.weights[w.id] : "";
+          const wFund = met.weekFunds[w.id] || 0;
+          const isPast = isPastWeekKst(w);
+          const isDisabled = isPast && !pastEditUnlocked;
+
+          return `
+            <div class="week-cell ${wFund > 0 ? "fine-cell" : ""} ${isDisabled ? "past-locked" : ""}">
+              <div class="w-head"><span>${w.label}</span><span>${w.date}${isDisabled ? "🔒" : ""}</span></div>
+              <input
+                type="number"
+                step="0.1"
+                min="20"
+                max="300"
+                placeholder="-"
+                value="${escapeAttr(val)}"
+                ${isDisabled ? "disabled" : ""}
+                onchange="onWeightChange('${m.id}', '${w.id}', this.value)"
+              />
+              <div class="w-fine" style="color:${wFund > 0 ? "var(--bad)" : "var(--muted)"};">
+                ${wFund > 0 ? `+${wFund.toLocaleString("ko-KR")}` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article id="card-${m.id}" class="member-card ${isSelected ? "selected" : ""}" onclick="selectMember('${m.id}')">
+            <div class="m-top">
+              <div>
+                <h3 class="m-name">${escapeHtml(m.name)}</h3>
+                <div class="m-meta">시작대비 <strong style="color:${deltaColor};">${formatKg(met.deltaFromStart, true)}</strong> · 발전기금 <strong>${formatWon(met.totalFund)}</strong></div>
+              </div>
+              <span class="badge ${met.achievementPct >= 100 ? "ok" : "neutral"}">${met.achievementPct.toFixed(0)}%</span>
+            </div>
+
+            <div class="stats-row">
+              <div><div class="s-lbl">시작(12/1)</div><div class="s-val">${formatKg(met.start)}</div></div>
+              <div><div class="s-lbl">현재</div><div class="s-val" style="color:var(--brand);">${formatKg(met.currentWeight)}</div></div>
+              <div><div class="s-lbl">목표(2/28)</div><div class="s-val" style="color:var(--ok);">${formatKg(met.goal)}</div></div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-bar" style="width:${met.achievementPct.toFixed(0)}%;"></div>
+            </div>
+
+            <div class="weeks-grid" onclick="event.stopPropagation();">${weeksHtml}</div>
+
+            <div class="m-actions" onclick="event.stopPropagation();">
+              <button class="small" onclick="openEditModal('${m.id}')">정보 수정</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      const enriched = state.members.map(m => ({ ...m, metrics: calcMemberMetrics(m) }));
+      const ranked = [...enriched].sort((a, b) => {
+        if (Math.abs(b.metrics.achievementPct - a.metrics.achievementPct) > 0.05) {
+          return b.metrics.achievementPct - a.metrics.achievementPct;
+        }
+        return b.metrics.lostKg - a.metrics.lostKg;
+      });
+
+      renderKpis(enriched);
+      renderMobileSummary(ranked);
+      renderMemberCards(enriched);
+
+      const totalLost = enriched.reduce((s, x) => s + x.metrics.lostKg, 0);
+      const totalFunds = enriched.reduce((s, x) => s + x.metrics.totalFund, 0);
+      document.getElementById("stickyStatus").textContent =
+        `${enriched.length}명 · 감량 ${formatKg(totalLost, true)} · 발전기금 ${formatWon(totalFunds)}`;
+    }
+
+    function selectMember(id) {
+      state.selectedId = id;
+      saveLocalOnly();
+      renderAll();
+    }
+
+    function focusMemberCard(id) {
+      selectMember(id);
+      const el = document.getElementById("card-" + id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function onWeightChange(memberId, weekId, rawVal) {
+      const week = WEEKS.find(w => w.id === weekId);
+      if (week && isPastWeekKst(week) && !pastEditUnlocked) {
+        showToast("지난 주차 기록은 '과거수정(admin)' 잠금 해제 후 수정할 수 있습니다.");
+        renderAll();
+        return;
+      }
+
+      const target = state.members.find(m => m.id === memberId);
+      if (!target) return;
+      if (!target.weights) target.weights = {};
+
+      const trimmed = String(rawVal).trim();
+      if (trimmed === "") {
+        delete target.weights[weekId];
+      } else {
+        const num = Number(trimmed);
+        if (Number.isNaN(num) || num <= 0) {
+          showToast("숫자를 입력해 주세요.");
+          renderAll();
+          return;
+        }
+        target.weights[weekId] = Math.round(num * 10) / 10;
+      }
+
+      await saveAndSync();
+      showToast(`${target.name} 기록 저장됨`);
+    }
+
+    function openJoinModal() {
+      document.getElementById("joinModalTitle").textContent = "챌린지 Join하기";
+      document.getElementById("joinSubmitBtn").textContent = "등록";
+      document.getElementById("editMemberId").value = "";
+      document.getElementById("mName").value = "";
+      document.getElementById("mStart").value = "";
+      document.getElementById("mGoal").value = "";
+      document.getElementById("joinModal").classList.add("open");
+      document.getElementById("mName").focus();
+    }
+
+    function openEditModal(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById("joinModalTitle").textContent = "참여자 정보 수정";
+      document.getElementById("joinSubmitBtn").textContent = "저장";
+      document.getElementById("editMemberId").value = m.id;
+      document.getElementById("mName").value = m.name;
+      document.getElementById("mStart").value = m.startWeight;
+      document.getElementById("mGoal").value = m.goalWeight;
+      document.getElementById("joinModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function submitJoinForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editMemberId").value;
+      const name = document.getElementById("mName").value.trim();
+      const startWeight = Math.round(Number(document.getElementById("mStart").value) * 10) / 10;
+      const goalWeight = Math.round(Number(document.getElementById("mGoal").value) * 10) / 10;
+      if (!name || Number.isNaN(startWeight) || Number.isNaN(goalWeight)) return;
+
+      if (editId) {
+        const target = state.members.find(x => x.id === editId);
+        if (target) {
+          target.name = name;
+          target.startWeight = startWeight;
+          target.goalWeight = goalWeight;
+          state.selectedId = target.id;
+        }
+        showToast(`${name} 수정 완료`);
+      } else {
+        const newMember = {
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          startWeight,
+          goalWeight,
+          weights: {}
+        };
+        state.members.push(newMember);
+        state.selectedId = newMember.id;
+        showToast(`${name} Join 완료!`);
+      }
+
+      closeModal("joinModal");
+      await saveAndSync();
+    }
+
+    async function removeMember(memberId) {
+      if (!isAdminVerified) {
+        showToast("참가자 삭제는 관리자(admin) 인증 후 가능합니다.");
+        return;
+      }
+      const target = state.members.find(x => x.id === memberId);
+      if (!target) return;
+      if (!confirm(`'${target.name}' 참가자를 삭제할까요?`)) return;
+      state.members = state.members.filter(x => x.id !== memberId);
+      if (state.selectedId === memberId) {
+        state.selectedId = state.members[0] ? state.members[0].id : null;
+      }
+      await saveAndSync();
+      showToast(`${target.name} 삭제됨`);
+    }
+
+    async function resetDemoData() {
+      if (!isAdminVerified) {
+        showToast("초기 리셋은 관리자(admin) 인증 후 가능합니다.");
+        return;
+      }
+      if (!confirm("초기 5인 샘플로 되돌릴까요?")) return;
+      state.members = structuredClone(INITIAL_5_MEMBERS);
+      state.selectedId = state.members[0].id;
+      await saveAndSync();
+      showToast("초기 5인으로 리셋됨");
+    }
+
+    function buildShareUrl(urlVal) {
+      const base = window.location.origin + window.location.pathname;
+      return urlVal ? `${base}?db=${encodeURIComponent(urlVal)}` : base;
+    }
+
+    function openSyncModal() {
+      document.getElementById("dbUrlInput").value = dbUrl;
+      document.getElementById("shareLinkInput").value = buildShareUrl(dbUrl);
+      document.getElementById("syncModal").classList.add("open");
+    }
+
+    async function saveDbUrl() {
+      const inputVal = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
+      if (inputVal && !/^https:\/\/[a-zA-Z0-9.-]+/.test(inputVal)) {
+        showToast("https:// 주소를 입력해 주세요.");
+        return;
+      }
+      dbUrl = inputVal;
+      if (dbUrl) localStorage.setItem(DB_KEY, dbUrl);
+      else localStorage.removeItem(DB_KEY);
+      document.getElementById("shareLinkInput").value = buildShareUrl(dbUrl);
+      startPolling();
+      await pushToDbIfEnabled();
+      closeModal("syncModal");
+      showToast(dbUrl ? "DB 연결 완료" : "로컬 모드 전환");
+    }
+
+    function disconnectDb() {
+      dbUrl = "";
+      localStorage.removeItem(DB_KEY);
+      document.getElementById("dbUrlInput").value = "";
+      document.getElementById("shareLinkInput").value = buildShareUrl("");
+      startPolling();
+      closeModal("syncModal");
+      showToast("DB 연결 해제됨");
+    }
+
+    async function copyKakaoSummary() {
+      const enriched = state.members.map(m => ({ ...m, metrics: calcMemberMetrics(m) }));
+      const ranked = [...enriched].sort((a, b) => b.metrics.achievementPct - a.metrics.achievementPct);
+      const lines = [
+        `🔥 다이어트 챌린지 현황 (${ranked.length}명)`,
+        `26.12.01 ~ 27.02.28`,
+        `----------------`
+      ];
+      ranked.forEach((m, i) => {
+        const met = m.metrics;
+        lines.push(`${i + 1}. ${m.name} | 시작 ${met.start.toFixed(1)} → 현재 ${met.currentWeight.toFixed(1)} (목표 ${met.goal.toFixed(1)}) | 달성 ${met.achievementPct.toFixed(0)}% | 발전기금 ${formatWon(met.totalFund)}`);
+      });
+      const totalFunds = ranked.reduce((a, b) => a + b.metrics.totalFund, 0);
+      lines.push(`----------------`);
+      lines.push(`누적 발전기금 합계: ${formatWon(totalFunds)} (납부처: 이경연)`);
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("카톡 공유 문구 복사됨");
+      } catch (e) {
+        prompt("복사해서 카톡방에 붙여넣으세요:", text);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replaceAll('"', "&quot;");
+    }
+
+    updatePastEditButton();
+    loadInitialState();
+    renderAll();
+    startPolling();
+  </script>
+</body>
+</html>
